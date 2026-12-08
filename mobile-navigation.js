@@ -163,7 +163,8 @@
       event.preventDefault();const values=new FormData(form),title=values.get('title').trim(),description=values.get('description').trim();
       if(!title||!description){const field=form.elements[!title?'title':'description'];field.setCustomValidity('请输入内容');field.reportValidity();return;}
       const record={id:task&&!isTemplate?task.id:`task-${Date.now()}`,title,description,repeat:values.get('repeat'),time:values.get('time'),project:values.get('project'),model:values.get('model'),skill:values.get('skill'),expert:values.get('expert'),state:task&&!isTemplate?task.state:'active'};
-      const index=tasks.findIndex(item=>item.id===record.id);if(index<0)tasks.push(record);else tasks[index]=record;
+      if(task && !isTemplate) Object.assign(task,record);
+      else tasks.push(record);
       setTab(record.state);closeEditorPage();window.toast('已保存定时任务');
     });
     editPage.querySelector('#task-edit-back').focus({preventScroll:true});
@@ -253,4 +254,11 @@
     if(event.key==='Escape'&&!page.hidden&&document.querySelector('#modal-layer').hidden)back();
   });
   window.CatpawScheduled={open,back};
+  if (document.body.dataset.page === 'design-demo' || new URLSearchParams(location.search).get('task') === 'scheduled') {
+    const brief = tasks.find(task => task.id === 'ai-brief');
+    window.CatpawTaskConversation.addToHistory(brief, runsFor(brief), open);
+    const followup = tasks.find(task => task.id === 'design-followup');
+    window.CatpawTaskConversation.addToHistory(followup, runsFor(followup), open,
+      '检查今天的设计待办，汇总「移动端改版」的到期和逾期事项');
+  }
 })();

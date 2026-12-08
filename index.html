@@ -7,12 +7,12 @@
   <title>设计 Demo · Catpaw Mobile</title>
   <link rel="stylesheet" href="design-tokens.css?v=20261208-tag-optical">
   <link rel="stylesheet" href="styles.css?v=20261207-weight450">
-  <link rel="stylesheet" href="mobile-conversation.css?v=20261208-history-icon">
+  <link rel="stylesheet" href="mobile-conversation.css?v=20261208-history-45">
   <link rel="stylesheet" href="knowledge-picker.css?v=20261207-weight450">
   <link rel="stylesheet" href="vendor/ios-kit/keyboard.css">
   <link rel="stylesheet" href="demo-keyboard.css?v=20261207-ios-weights">
   <link rel="stylesheet" href="presentation-pages.css?v=20261208-scheduled-gallery">
-  <link rel="stylesheet" href="mobile-navigation.css?v=20261208-project-edit-icon">
+  <link rel="stylesheet" href="mobile-navigation.css?v=20261208-template-spacing">
   <link rel="stylesheet" href="design-system/components.css?v=20261208-action-capsule">
   <script src="design-system/appearance.js?v=20261207-ios-weights"></script>
 </head>
@@ -76,18 +76,20 @@
   <main class="phone" id="app">
     <div class="status-bar" aria-hidden="true"><img class="status-time-asset" src="assets/figma/status-time.svg" alt=""><img class="status-right-asset" src="assets/figma/status-right.svg" alt=""></div>
     <aside class="side-nav" id="side-nav" aria-label="主导航" aria-hidden="true" inert>
-      <div class="side-heading"><strong>妙手</strong><button class="side-cloud" data-nav="cloud"><svg><use href="#cloud"/></svg>云端</button><button class="icon-button" data-nav="device" aria-label="设备"><svg><use href="#monitor"/></svg></button></div>
-      <nav class="side-links">
-        <button data-nav="new"><svg><use href="#sidebar-compose"/></svg>新任务</button>
-        <button data-nav="scheduled"><svg><use href="#sidebar-clock"/></svg>定时任务</button>
-        <button data-nav="experts"><svg><use href="#brain"/></svg>专家</button>
-        <button data-nav="skills"><svg><use href="#skills"/></svg>技能</button>
-        <button data-nav="connectors"><svg><use href="#sidebar-connector"/></svg>连接器</button>
-        <button data-nav="library"><svg><use href="#book"/></svg>资料库</button>
-        <button data-nav="sites"><svg><use href="#cat"/></svg>NoCode</button>
-      </nav>
-      <div class="side-project-heading"><span>项目<svg aria-hidden="true"><use href="#chevron"/></svg></span><button id="toggle-project" aria-label="折叠项目" aria-expanded="true"><svg><use href="#sidebar-collapse"/></svg></button><button data-nav="add-project" aria-label="新建项目"><svg><use href="#sidebar-folder-add"/></svg></button></div>
-      <div id="side-project-content"><div class="side-project"><svg><use href="#folder"/></svg><span id="side-project-name">默认项目</span><button data-nav="new" aria-label="项目内新建对话"><img src="assets/figma/task-menu/edit.svg" alt=""></button></div><div id="side-history"></div></div>
+      <div class="side-nav-content">
+        <div class="side-heading"><strong>妙手</strong><button class="side-cloud" data-nav="cloud"><svg><use href="#cloud"/></svg>云端</button><button class="icon-button" data-nav="device" aria-label="设备"><svg><use href="#monitor"/></svg></button></div>
+        <nav class="side-links">
+          <button data-nav="new"><svg><use href="#sidebar-compose"/></svg>新任务</button>
+          <button data-nav="scheduled"><svg><use href="#sidebar-clock"/></svg>定时任务</button>
+          <button data-nav="experts"><svg><use href="#brain"/></svg>专家</button>
+          <button data-nav="skills"><svg><use href="#skills"/></svg>技能</button>
+          <button data-nav="connectors"><svg><use href="#sidebar-connector"/></svg>连接器</button>
+          <button data-nav="library"><svg><use href="#book"/></svg>资料库</button>
+          <button data-nav="sites"><svg><use href="#cat"/></svg>NoCode</button>
+        </nav>
+        <div class="side-project-heading"><span>项目<svg aria-hidden="true"><use href="#chevron"/></svg></span><button id="toggle-project" aria-label="折叠项目" aria-expanded="true"><svg><use href="#sidebar-collapse"/></svg></button><button data-nav="add-project" aria-label="新建项目"><svg><use href="#sidebar-folder-add"/></svg></button></div>
+        <div id="side-project-content"><div class="side-project"><svg><use href="#folder"/></svg><span id="side-project-name">默认项目</span><button data-nav="new" aria-label="项目内新建对话"><img src="assets/figma/task-menu/edit.svg" alt=""></button></div><div id="side-history"></div></div>
+      </div>
       <footer class="side-footer"><label class="side-search"><svg aria-hidden="true"><use href="#sidebar-search"/></svg><input type="search" id="side-search" placeholder="搜索任务" aria-label="搜索任务" aria-controls="side-history"></label><button class="settings-button" data-nav="settings" aria-label="设置"><svg><use href="#settings"/></svg></button></footer>
     </aside>
     <div class="app-surface" id="app-surface">
@@ -107,9 +109,9 @@
     <div class="toast" id="toast" role="status" hidden></div>
     <input type="file" id="file-input" hidden multiple><input type="file" id="photo-input" accept="image/*" hidden multiple><input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
   </main>
-  <script src="app.js?v=20261208-current-run"></script>
-  <script src="scheduled-templates.js?v=20261208-template-list"></script>
-  <script src="mobile-navigation.js?v=20261208-brief-history"></script>
+  <script src="app.js?v=20261208-history-45"></script>
+  <script src="scheduled-templates.js?v=20261208-ios-glyphs"></script>
+  <script src="mobile-navigation.js?v=20261208-history-fade"></script>
   <script src="knowledge-picker.js?v=20261208-default-scheme3"></script>
   <script src="vendor/ios-kit/keyboard.js"></script>
   <script src="demo-keyboard.js?v=20261123-review16"></script>

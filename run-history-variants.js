@@ -9,6 +9,29 @@
   const bar=document.createElement('div');bar.className='run-history-variants';bar.setAttribute('role','group');bar.setAttribute('aria-label','运行记录交互方案');
   bar.innerHTML='<span>运行记录</span>'+variants.map(([id,label])=>`<button type="button" data-history-variant="${id}" aria-pressed="${id===variant}">${label}</button>`).join('');
   document.body.classList.add('has-run-history-variants');document.body.append(bar);
+
+  const sheet = document.querySelector('#sheet');
+  const measure = document.createElement('div');
+  measure.className = 'run-history-measure';
+  document.body.append(measure);
+  const compactMeasure = document.createElement('small');
+  compactMeasure.className = 'run-history-measure-compact';
+  bar.firstElementChild.append(compactMeasure);
+
+  function updateSheetMeasure() {
+    if (!sheet.classList.contains('run-history-sheet')) return;
+    const phoneHeight = app.getBoundingClientRect().height;
+    const sheetHeight = sheet.getBoundingClientRect().height;
+    if (!phoneHeight || !sheetHeight) return;
+    const percent = Math.round(sheetHeight / phoneHeight * 1000) / 10;
+    measure.style.height = sheetHeight + 'px';
+    measure.textContent = '弹层占屏高 ' + percent + '%';
+    compactMeasure.textContent = '占屏高 ' + percent + '%';
+  }
+  const measureObserver = new ResizeObserver(updateSheetMeasure);
+  measureObserver.observe(app);
+  measureObserver.observe(sheet);
+  window.addEventListener('resize', updateSheetMeasure);
   const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const backIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
   function timestamp(run) {
@@ -52,6 +75,7 @@
         `<h2 class="sheet-title" id="sheet-title">运行记录</h2><div class="run-history-list">${rowMarkup(items, window.CatpawTaskConversation.currentRunId)}</div>`,
         'conversation-options-sheet run-history-sheet'
       );
+      updateSheetMeasure();
       bindRows(document.querySelector('#sheet-content'),items);
       return;
     }
@@ -81,10 +105,7 @@
 
     const parent = document.createElement('div');
     parent.className = 'run-history-parent';
-    const title = document.createElement('div');
-    title.className = 'run-history-menu-title';
-    title.textContent = surface.querySelector('.app-header h1').textContent;
-    parent.append(title, ...Array.from(menu.children));
+    parent.append(...Array.from(menu.children));
     menu.append(parent);
 
     const chevron = '<svg class="run-history-disclosure" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';

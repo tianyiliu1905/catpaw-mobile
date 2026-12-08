@@ -493,13 +493,26 @@ function formatScheduledRunTime(at) { return scheduledRunTime.format(new Date(at
 function scheduledRunMarkup(task, run, feedback) {
   return `<section class="scheduled-run" data-run-id="${escapeChatText(run.id)}"><div class="scheduled-run-divider"><time datetime="${escapeChatText(run.at)}">${formatScheduledRunTime(run.at)}</time></div><div class="message user">${escapeChatText(run.prompt || task.description)}</div><div class="message assistant"><article class="answer-body"><p>${escapeChatText(run.summary)}</p><ul>${run.items.map(item=>`<li>${escapeChatText(item)}</li>`).join('')}</ul></article>${replyActions(feedback)}</div></section>`;
 }
+function registerTaskConversation(task, runs, onBack) {
+  const existing = [...scheduledConversations.values()].find(record => record.task.id === task.id);
+  if (existing) {
+    Object.assign(existing, { task, runs, onBack });
+    return existing.key;
+  }
+  const key = newConversationKey('定时任务 · ' + task.title);
+  scheduledConversations.set(key, { key, task, runs, onBack, selectedRunId:runs.at(-1)?.id, feedback:new Map() });
+  return key;
+}
 window.CatpawTaskConversation={
+  addToHistory(task, runs, onBack, conversationTitle) {
+    const key = registerTaskConversation(task, runs, onBack);
+    if (conversationTitle) chatTitles.set(key, conversationTitle);
+    if (!history.includes(key)) history.push(key);
+    renderHistory();
+  },
   open(task,runs,onBack){
     finishReply();
-    const existing=[...scheduledConversations.values()].find(item=>item.task.id===task.id);
-    const key=existing?.key || newConversationKey('定时任务 · '+task.title);
-    const record={key,task,runs,onBack,feedback:existing?.feedback || new Map()};
-    scheduledConversations.set(key,record);
+    const key=registerTaskConversation(task,runs,onBack);
     activeChat=key;
     if(!history.includes(key))history.unshift(key);
     closeSidebar();enterConversation();
@@ -586,7 +599,7 @@ function handleConversationAction(action){
   }
   if(action==='records'){
     const runs=window.CatpawTaskConversation.runs();
-    showSheet(heading('运行记录')+`<div class="conversation-records">${runs.map((run,index)=>`<button type="button" class="conversation-record" data-run-index="${index}"><span>${formatScheduledRunTime(run.at)}</span><small>${escapeChatText(run.summary||'查看运行结果')}</small></button>`).join('')||'<p class="sheet-note">暂无运行记录</p>'}</div>`,'conversation-options-sheet');
+    showSheet(heading('运行记录')+`<div class="conversation-records">${runs.map((run,index)=>`<button type="button" class="conversation-record" data-run-index="${index}"><span>${formatScheduledRunTime(run.at)}</span><small>${escapeChatText(run.summary||'查看运行结果')}</small></button>`).join('')||'<p class="sheet-note">暂无运行记录</p>'}</div>`,'conversation-options-sheet run-history-sheet');
     content.querySelectorAll('[data-run-index]').forEach(button=>button.addEventListener('click',()=>{
       const run=runs[Number(button.dataset.runIndex)];closeSheet();
       window.CatpawTaskConversation.selectRun(run.id);
