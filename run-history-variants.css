@@ -1,0 +1,121 @@
+/* Comparison controls belong to the review shell, outside the product UI. */
+.run-history-variants { display:flex;gap:4px;color:var(--cp-secondary);font-size:13px; }
+.run-history-variants button { padding:7px 12px;border-radius:8px;color:var(--cp-secondary);background:transparent; }
+.run-history-variants button[aria-pressed=true] { color:var(--cp-primary);background:var(--cp-surface-raised);box-shadow:0 1px 4px var(--cp-shadow); }
+.design-review-mode .run-history-variants { display:none; }
+@media (min-width:720px) {
+  body.has-run-history-variants:not(.design-review-mode) {
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-content:center;
+  }
+  .has-run-history-variants .phone { grid-area:1 / 2; }
+  .run-history-variants {
+    grid-area:1 / 3;
+    place-self:start;
+    margin-inline-start:clamp(16px,3vw,32px);
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .run-history-variants > span { margin:4px 12px; }
+  .run-history-variants button { text-align:start;white-space:nowrap; }
+}
+@media (max-width:719.98px) {
+  .run-history-variants {
+    position:fixed;
+    z-index:90;
+    inset:112px 0 auto;
+    min-height:48px;
+    padding:6px 12px;
+    align-items:center;
+    justify-content:flex-end;
+    background:var(--cp-page);
+    border-bottom:1px solid var(--cp-control-glass-stroke);
+    font-size:12px;
+  }
+  .run-history-variants button { padding:7px 8px; }
+  .has-presentation-nav.has-design-review body.has-run-history-variants:not(.design-review-mode) { padding-top:164px; }
+}
+.run-history-list { min-height:0;overflow-y:auto;overscroll-behavior:contain; }
+.run-history-sheet #sheet-content { display:flex;flex-direction:column;overflow:hidden; }
+.run-history-sheet .sheet-title { flex:none;margin-bottom:var(--space-3); }
+.run-history-row { display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:12px 0;text-align:left;background:transparent;color:var(--cp-primary);border-bottom:1px solid var(--cp-control-glass-stroke);font-size:15px;line-height:22px; }
+.run-history-row:last-child { border-bottom:0; }
+.run-history-row>span { display:flex;flex-direction:column;gap:4px;flex:1;min-width:0; }
+.run-history-page .run-history-row small { display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--cp-secondary);font-size:var(--cp-type-body-medium-size);line-height:var(--cp-type-body-medium-line);font-weight:400; }
+.run-history-row time {
+  font-size:var(--cp-type-body-large-size);
+  line-height:var(--cp-type-body-large-line);
+}
+.run-history-row > svg { color:var(--cp-tertiary); }
+.run-history-sheet .run-history-row > svg { opacity:.65; }
+.run-history-current { flex:none;color:var(--cp-disabled-navigation-foreground);font-size:var(--cp-type-body-medium-size);line-height:var(--cp-type-body-medium-line); }
+.run-history-row svg,.run-history-page-header svg { width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+.run-history-page { position:absolute;inset:0;z-index:28;display:flex;flex-direction:column;padding:62px 16px 24px;background:var(--cp-page);color:var(--cp-primary); }
+.run-history-page .run-history-status { position:absolute;top:0;left:0;right:0;pointer-events:none;height:62px; }
+.run-history-page-header { display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;min-height:44px;flex:none; }
+.run-history-page-header h2 { margin:0;text-align:center;font-size:17px;line-height:22px;font-weight:var(--weight-emphasis); }
+.run-history-page-header button { display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--cp-surface-raised);border:1px solid var(--cp-control-glass-stroke);color:var(--cp-primary); }
+.run-history-page .run-history-list { flex:0 1 auto;margin-top:20px;padding:0 var(--space-4);border-radius:16px;background:var(--cp-surface-raised); }
+.run-history-page .run-history-row { padding-block:14px; }
+.run-history-page .run-history-row > span { row-gap:var(--space-2); }
+.run-history-menu-title {
+  padding:6px var(--scheduled-menu-item-start-padding) 10px;
+  color:var(--cp-tertiary);
+  font-size:13px;
+  line-height:18px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.conversation-menu button .run-history-disclosure {
+  flex:none;
+  width:16px;
+  height:16px;
+  margin-inline-start:auto;
+  stroke:currentColor;
+}
+.has-history-submenu .run-history-parent {
+  max-height:var(--history-parent-peek);
+  overflow:hidden;
+  opacity:.44;
+}
+.run-history-submenu {
+  position:absolute;
+  z-index:1;
+  inset-inline:-7px -1px;
+  display:flex;
+  flex-direction:column;
+  padding:4px 8px 8px;
+  border:1px solid var(--cp-control-glass-tint);
+  border-radius:26px;
+  background:color-mix(in srgb,var(--cp-surface-sunken) 97%,transparent);
+  box-shadow:0 10px 28px var(--cp-shadow);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+}
+.run-history-submenu .run-history-submenu-heading {
+  min-height:46px;
+  flex:none;
+  font-weight:var(--weight-emphasis);
+}
+.run-history-submenu-heading .run-history-disclosure { transform:rotate(90deg); }
+.run-history-submenu-list {
+  position:relative;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border-top:1px solid var(--cp-row-divider);
+  margin:0 4px;
+  padding-top:4px;
+}
+.run-history-submenu-list button {
+  min-height:48px;
+  padding:6px calc(var(--scheduled-menu-item-start-padding) - 4px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .run-history-submenu { transform-origin:top right;animation:reveal-history-submenu 150ms ease-out; }
+  @keyframes reveal-history-submenu { from { opacity:0;transform:translateY(-3px) scale(.98); } }
+}
+.run-history-variants button:focus-visible,.run-history-row:focus-visible,.run-history-page button:focus-visible { outline:2px solid var(--cp-activity);outline-offset:-2px; }
+@media(max-width:599px) { .has-design-review body.has-run-history-variants:not(.design-review-mode) .phone { height:calc(100dvh - 164px); } }
+@media(min-width:600px) and (max-width:719.98px) { .has-run-history-variants:not(.design-review-mode) .phone { height:min(844px,calc(100dvh - 188px)); } }

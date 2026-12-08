@@ -2,9 +2,10 @@
   "name": "catpaw-mobile-demo",
   "version": "1.0.0",
   "private": true,
-  "description": "Catpaw 手机端设计 Demo 与局域网扫码预览",
+  "description": "Catpaw \u624b\u673a\u7aef\u8bbe\u8ba1 Demo \u4e0e\u5c40\u57df\u7f51\u626b\u7801\u9884\u89c8",
   "scripts": {
-    "preview": "node scripts/preview.cjs"
+    "preview": "node scripts/preview.cjs",
+    "tokens:build": "node scripts/build-design-tokens.cjs"
   },
   "devDependencies": {
     "browser-sync": "^3.0.4",

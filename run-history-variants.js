@@ -1,0 +1,178 @@
+/* All three history views open the conversation for the selected execution. */
+(() => {
+  const params=new URLSearchParams(location.search);
+  if(params.get('task')!=='scheduled'||params.has('design-capture'))return;
+  const app=document.querySelector('#app'),surface=document.querySelector('#app-surface');
+  const variants=[['sheet','1 · 底部弹层'],['page','2 · 独立页面'],['panel','3 · 叠层面板']];
+  let variant=variants.some(([id])=>id===params.get('run-history'))?params.get('run-history'):'sheet';
+  let recordPage=null;
+  const bar=document.createElement('div');bar.className='run-history-variants';bar.setAttribute('role','group');bar.setAttribute('aria-label','运行记录交互方案');
+  bar.innerHTML='<span>运行记录</span>'+variants.map(([id,label])=>`<button type="button" data-history-variant="${id}" aria-pressed="${id===variant}">${label}</button>`).join('');
+  document.body.classList.add('has-run-history-variants');document.body.append(bar);
+  const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const backIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
+  function timestamp(run) {
+    return `<time datetime="${escape(run.at)}">${escape(formatScheduledRunTime(run.at))}</time>`;
+  }
+  function runTopics(run) {
+    const topics = run.items.map(text => {
+      const separator = text.indexOf('：');
+      return separator > 0 ? text.slice(0, separator).trim() : '';
+    }).filter(Boolean).slice(0, 2);
+    return topics.length ? '本次重点：' + topics.join('、') : run.summary || '查看运行结果';
+  }
+  function rowMarkup(items, currentRunId) {
+    return items.map((run, index) => {
+      const current = run.id === currentRunId;
+      const summary = variant === 'page'
+        ? `<small>${escape(runTopics(run))}</small>`
+        : '';
+      const trailing = current
+        ? '<small class="run-history-current" aria-hidden="true">当前</small>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+      return `<button type="button" class="run-history-row" data-history-run="${index}"${current ? ' aria-current="true"' : ''}>
+        <span>${timestamp(run)}${summary}</span>
+        ${trailing}
+      </button>`;
+    }).join('') || '<p class="sheet-note">暂无运行记录</p>';
+  }
+  function closePage(){if(!recordPage)return;recordPage.remove();recordPage=null;surface.inert=false;document.querySelector('#more-button').focus({preventScroll:true});}
+  function selectRun(run) {
+    closePage();
+    if (!document.querySelector('#modal-layer').hidden) closeSheet();
+    closeConversationMenu();
+    window.CatpawTaskConversation.selectRun(run.id);
+  }
+  function bindRows(container,items){container.querySelectorAll('[data-history-run]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();selectRun(items[Number(button.dataset.historyRun)]);}));}
+  function showRecords(){
+    const items=window.CatpawTaskConversation.runs();
+    if(variant==='sheet'){
+      closeConversationMenu();
+      showSheet(
+        `<h2 class="sheet-title" id="sheet-title">运行记录</h2><div class="run-history-list">${rowMarkup(items, window.CatpawTaskConversation.currentRunId)}</div>`,
+        'conversation-options-sheet run-history-sheet'
+      );
+      bindRows(document.querySelector('#sheet-content'),items);
+      return;
+    }
+    if(variant==='page'){
+      closeConversationMenu();surface.inert=true;
+      recordPage=document.createElement('section');recordPage.className='run-history-page';recordPage.setAttribute('role','dialog');recordPage.setAttribute('aria-modal','true');recordPage.setAttribute('aria-labelledby','run-history-page-title');
+      const status=document.querySelector('.status-bar').cloneNode(true);status.classList.add('run-history-status');status.inert=true;status.setAttribute('aria-hidden','true');
+      recordPage.innerHTML=`<header class="run-history-page-header"><button type="button" aria-label="返回任务对话">${backIcon}</button><h2 id="run-history-page-title">运行记录</h2><span></span></header><div class="run-history-list">${rowMarkup(items)}</div>`;
+      recordPage.prepend(status);app.append(recordPage);recordPage.querySelector('button').onclick=closePage;bindRows(recordPage,items);recordPage.querySelector('button').focus({preventScroll:true});
+      recordPage.addEventListener('keydown',event=>{
+        if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();closePage();}
+        if(event.key==='Tab'){const buttons=[...recordPage.querySelectorAll('button')],first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
+      });return;
+    }
+  }
+
+  function configureMenu(menu) {
+    const entry = menu.querySelector('[data-chat-action="records"]');
+    if (!entry) return;
+    if (variant !== 'panel') {
+      entry.addEventListener('click', event => {
+        event.stopPropagation();
+        showRecords();
+      });
+      return;
+    }
+
+    const parent = document.createElement('div');
+    parent.className = 'run-history-parent';
+    const title = document.createElement('div');
+    title.className = 'run-history-menu-title';
+    title.textContent = surface.querySelector('.app-header h1').textContent;
+    parent.append(title, ...Array.from(menu.children));
+    menu.append(parent);
+
+    const chevron = '<svg class="run-history-disclosure" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    entry.insertAdjacentHTML('beforeend', chevron);
+    entry.setAttribute('aria-haspopup', 'menu');
+    entry.setAttribute('aria-expanded', 'false');
+    entry.addEventListener('click', openSubmenu);
+    entry.addEventListener('keydown', event => {
+      if (event.key === 'ArrowRight') openSubmenu(event);
+    });
+
+    function openSubmenu(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (parent.inert) return;
+      const items = window.CatpawTaskConversation.runs();
+      const panel = document.createElement('section');
+      panel.id = 'run-history-submenu';
+      panel.className = 'run-history-submenu';
+      panel.setAttribute('role', 'menu');
+      panel.setAttribute('aria-label', '运行记录');
+      const options = items.map((run, index) =>
+        `<button type="button" role="menuitem" data-history-run="${index}">${timestamp(run)}</button>`
+      ).join('');
+      panel.innerHTML = `<button type="button" role="menuitem" class="run-history-submenu-heading" aria-label="运行记录，返回对话菜单">${conversationMenuIcon('records')}<span>运行记录</span>${chevron}</button><div class="run-history-submenu-list">${options || '<p class="sheet-note">暂无运行记录</p>'}</div>`;
+
+      // Anchor the foreground header to the selected row in the scaled phone preview.
+      const bounds = menu.getBoundingClientRect();
+      const scale = bounds.width / menu.offsetWidth;
+      const bottom = (surface.getBoundingClientRect().bottom - bounds.top) / scale - 12;
+      const rowTop = (entry.getBoundingClientRect().top - bounds.top) / scale;
+      const top = Math.max(0, Math.min(rowTop - 4, bottom - 88));
+      panel.style.top = top + 'px';
+      panel.style.maxHeight = (bottom - top) + 'px';
+      menu.style.setProperty('--history-parent-peek', (top + 36) + 'px');
+      menu.classList.add('has-history-submenu');
+      entry.setAttribute('aria-expanded', 'true');
+      entry.setAttribute('aria-controls', panel.id);
+      parent.inert = true;
+      menu.append(panel);
+
+      const heading = panel.querySelector('.run-history-submenu-heading');
+      const buttons = [...panel.querySelectorAll('button')];
+      function back() {
+        panel.remove();
+        parent.inert = false;
+        menu.classList.remove('has-history-submenu');
+        menu.style.removeProperty('--history-parent-peek');
+        entry.removeAttribute('aria-controls');
+        entry.setAttribute('aria-expanded', 'false');
+        menu.removeEventListener('click', clickBehind, true);
+        entry.focus({preventScroll:true});
+      }
+      function clickBehind(event) {
+        if (panel.contains(event.target)) return;
+        event.stopImmediatePropagation();
+        back();
+      }
+      menu.addEventListener('click', clickBehind, true);
+      heading.addEventListener('click', back);
+      bindRows(panel, items);
+      panel.addEventListener('keydown', event => {
+        event.stopPropagation();
+        if (event.key === 'Escape' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          back();
+        } else if (event.key === 'Tab') {
+          closeConversationMenu();
+        } else if (['ArrowUp','ArrowDown','Home','End'].includes(event.key)) {
+          event.preventDefault();
+          const index = buttons.indexOf(document.activeElement);
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+            : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+          buttons[next].focus();
+        }
+      });
+      (buttons[1] || heading).focus({preventScroll:true});
+    }
+  }
+  window.CatpawRunHistoryReview = { configureMenu };
+  bar.addEventListener('click',event=>{
+    const button=event.target.closest('[data-history-variant]');if(!button)return;
+    closePage();closeSheet();closeConversationMenu(false);variant=button.dataset.historyVariant;
+    bar.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    const url=new URL(location.href);url.searchParams.set('run-history',variant);window.history.replaceState(null,'',url);
+    if(!app.classList.contains('task-conversation')){
+      window.CatpawScheduled.open();document.querySelector('[data-schedule-tab=active]').click();document.querySelector('.scheduled-card').click();
+    }
+    requestAnimationFrame(()=>requestAnimationFrame(openConversationMenu));
+  });
+})();

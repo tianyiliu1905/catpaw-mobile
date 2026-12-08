@@ -1,0 +1,69 @@
+/* Native component contracts. Page-specific structures keep their own layout rules. */
+:root { accent-color:var(--cp-online); }
+body { color:var(--cp-primary); }
+button,input,textarea,select { font-family:var(--font); }
+button:focus-visible,a:focus-visible { outline-color:var(--cp-activity); }
+.app-surface { background:var(--cp-conversation); }
+.app-header .icon-button,.in-conversation .app-header .icon-button { width:var(--cp-control-visual);height:var(--cp-control-visual); }
+.app-header svg { width:var(--cp-control-glyph);height:var(--cp-control-glyph); }
+.app-header h1,.in-conversation .app-header h1 { font-size:var(--cp-type-title-medium-size);line-height:var(--cp-type-title-medium-line);font-weight:var(--cp-type-title-medium-weight); }
+.app-header .icon-button,.header-actions .icon-button { background:var(--cp-surface-raised);border-color:var(--cp-control-glass-stroke); }
+.composer .circle-button { background:var(--cp-secondary-fill); }
+.composer .circle-button img { width:var(--cp-composer-glyph);height:var(--cp-composer-glyph); }
+.composer #send-button,.composer #stop-button { background:var(--cp-bright-fill);color:var(--cp-on-bright-fill); }
+.composer #send-button img { filter:brightness(0) invert(1); }
+.composer { background:var(--cp-surface-sunken); }
+.composer textarea { font-size:var(--cp-type-body-large-size);line-height:var(--cp-type-body-large-line); }
+.composer textarea::placeholder { color:var(--cp-page-search-placeholder); }
+.composer-context-tag { background:var(--cp-tertiary-fill);color:var(--cp-primary); }
+.composer.is-multiline { border-radius:var(--cp-radius-composer); }
+.sheet { background:var(--cp-sheet);border-radius:var(--cp-radius-sheet) var(--cp-radius-sheet) 0 0; }
+.sheet-title { font-size:var(--cp-type-title-medium-size);line-height:var(--cp-type-title-medium-line);font-weight:var(--cp-type-title-medium-weight); }
+.knowledge-switch { background:var(--cp-switch-track); }
+.knowledge-switch[aria-checked=true] { background:var(--cp-online); }
+.knowledge-icons-sheet .knowledge-options { background:var(--cp-surface-raised);border-color:var(--cp-row-divider); }
+.knowledge-option-name { font-size:var(--cp-type-body-large-size);line-height:var(--cp-type-body-large-line); }
+.knowledge-enterprise strong { font-size:var(--cp-type-body-large-size);line-height:var(--cp-type-body-large-line); }
+.knowledge-option:not(:last-child)::after { background:var(--cp-divider); }
+.knowledge-option input:checked,.knowledge-all-checkbox:checked { background:var(--cp-bright-fill);border-color:var(--cp-bright-fill); }
+.model-button { background:var(--cp-secondary-fill);color:var(--cp-secondary); }
+.scheduled-page { background:var(--cp-page); }
+.scheduled-card { background:var(--scheduled-card-fill); }
+.scheduled-tabs { background:var(--scheduled-track-fill); }
+.scheduled-tabs button { color:var(--scheduled-tab-idle-text); }
+.scheduled-tabs button[aria-selected=true] { background:var(--cp-surface-raised);color:var(--scheduled-tab-selected-text); }
+.scheduled-header h1 { font-size:var(--cp-type-title-medium-size);line-height:var(--cp-type-title-medium-line);font-weight:var(--cp-type-title-medium-weight); }
+.schedule-editor label { font-size:calc(var(--cp-type-automation-field-label-size) * var(--cp-automation-text-scale));line-height:calc(var(--cp-type-automation-field-label-line) * var(--cp-automation-text-scale));font-weight:var(--cp-type-automation-field-label-weight); }
+.schedule-editor input,.schedule-editor textarea,.schedule-editor select { background:var(--cp-surface-raised);color:var(--cp-primary);border-color:var(--cp-row-divider);border-radius:var(--cp-radius-md);font-size:max(var(--demo-input-min-size),calc(var(--cp-type-automation-input-size) * var(--cp-automation-text-scale)));line-height:var(--cp-type-automation-input-line); }
+.schedule-editor input,.schedule-editor select { min-height:var(--cp-control-hit); }
+.schedule-editor button[type=submit] { min-height:var(--cp-button-regular-height);background:var(--cp-bright-fill);color:var(--cp-on-bright-fill);font-size:var(--cp-type-label-large-size);line-height:var(--cp-type-label-large-line);font-weight:var(--cp-type-label-large-weight); }
+.schedule-actions button { min-height:var(--cp-control-hit);font-size:var(--cp-type-automation-menu-size);line-height:var(--cp-type-automation-menu-line); }
+.side-footer .settings-button { color:var(--cp-primary); }
+.reference-status { color:var(--cp-primary)!important; }
+.reference-indicators [fill="#000"] { fill:var(--cp-primary); }
+.reference-indicators [stroke="#000"] { stroke:var(--cp-primary); }
+.appearance-options { display:grid;gap:8px; }
+.appearance-choice { display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--cp-control-hit);padding:10px 16px;border:1px solid var(--cp-row-divider);border-radius:var(--cp-radius-md);background:var(--cp-surface-raised);color:var(--cp-primary);font-size:var(--cp-type-body-large-size); }
+.appearance-choice[aria-checked=true] { border-color:var(--cp-online);background:var(--cp-online-fill); }
+.appearance-choice svg { width:var(--cp-control-glyph);height:var(--cp-control-glyph);color:var(--cp-online); }
+.appearance-caption { margin:16px 0 0;font-size:var(--cp-type-body-small-size);line-height:var(--cp-type-body-small-line);color:var(--cp-tertiary); }
+:root[data-theme=dark] img[src^="assets/figma/"] { filter:invert(1); }
+:root[data-theme=dark] .composer #send-button img { filter:brightness(0); }
+:root[data-theme=dark] .reference-time>svg path[stroke="#f5f5f7"] { stroke:var(--cp-sidebar); }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important; } }
+
+.editor-layer header strong { font-weight:var(--cp-type-title-medium-weight); }
+
+/* Scheduled-task card typography is unscaled at every viewport. */
+.scheduled-card h2 { font-size:var(--scheduled-title-size);line-height:var(--scheduled-title-line);font-weight:var(--scheduled-title-weight); }
+.scheduled-description { color:var(--scheduled-description-color);font-size:var(--scheduled-description-size);line-height:var(--scheduled-description-line);font-weight:400;text-align:justify;text-align-last:start;text-justify:inter-character; }
+.scheduled-metadata span { background:var(--scheduled-pill-fill);font-size:var(--scheduled-pill-size);line-height:var(--scheduled-pill-line);font-weight:var(--scheduled-pill-weight); }
+
+/* Product-reviewed weight policy also covers browser-default semantic emphasis. */
+b,strong,h1,h2,h3,h4,h5,h6 { font-weight:var(--weight-emphasis); }
+
+/* One iOS-style capsule contains the two independent conversation actions. */
+.header-actions { display:inline-flex;align-items:center;gap:0;min-height:var(--cp-control-visual);width:fit-content;padding:0;border:0;border-radius:var(--cp-radius-capsule);background:var(--cp-control-glass-tint);box-shadow:inset 0 0 0 1px var(--cp-control-glass-stroke),var(--header-control-shadow); }
+.header-actions .icon-button,.app-header .header-actions .icon-button { display:grid;place-items:center;flex:none;width:var(--cp-control-visual);height:var(--cp-control-visual);margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none; }
+.header-actions .icon-button:first-child { border-start-start-radius:var(--cp-radius-capsule);border-end-start-radius:var(--cp-radius-capsule); }
+.header-actions .icon-button:last-child { border-start-end-radius:var(--cp-radius-capsule);border-end-end-radius:var(--cp-radius-capsule); }

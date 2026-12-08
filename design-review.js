@@ -1,12 +1,13 @@
 /* Authoring view: capture each knowledge-flow state in an isolated Demo instance. */
 (() => {
-  if (new URLSearchParams(location.search).has('design-capture')) return;
+  const pageParams = new URLSearchParams(location.search);
+  if (pageParams.has('design-capture') || document.body.dataset.page !== 'interaction-tasks' || pageParams.get('task') !== 'knowledge') return;
   const independent = new URLSearchParams(location.search).get('knowledge-mode') === 'independent';
   const iconMode = new URLSearchParams(location.search).get('knowledge-mode') === 'icons';
   const phone = document.querySelector('#app');
   document.documentElement.classList.add('has-design-review');
   const toolbar = document.createElement('div');toolbar.className='review-toolbar';
-  toolbar.innerHTML='<span class="review-product">Catpaw Mobile</span><div class="review-tabs" role="tablist" aria-label="预览方式"><button type="button" role="tab" id="review-interactive" aria-controls="app" aria-selected="true">交互演示</button><button type="button" role="tab" id="review-design" aria-controls="review-gallery" aria-selected="false" tabindex="-1">设计稿</button></div>';
+  toolbar.innerHTML='<div class="review-task-heading"><a class="task-back" href="interaction-requirements.html">‹ 任务列表</a><span class="review-product">添加企业知识</span></div><div class="review-tabs" role="tablist" aria-label="预览方式"><button type="button" role="tab" id="review-interactive" aria-controls="app" aria-selected="true">交互演示</button><button type="button" role="tab" id="review-design" aria-controls="review-gallery" aria-selected="false" tabindex="-1">设计稿</button></div>';
   const gallery=document.createElement('section');gallery.className='review-gallery';gallery.id='review-gallery';gallery.hidden=true;gallery.setAttribute('role','tabpanel');gallery.setAttribute('aria-labelledby','review-design');
   gallery.innerHTML='<header class="review-heading"><div><h1>添加知识库</h1></div><button type="button" class="review-regenerate">重新生成</button></header><p class="review-progress" role="status" aria-live="polite" hidden></p><div class="review-steps"></div>';
   document.body.prepend(toolbar);document.body.append(gallery);
@@ -55,7 +56,7 @@
   });
   function loadSavedSnapshots() {
     for (let index=0;index<steps.length;index++) {
-      const src=new URL(`assets/${iconMode?'design-review-icons':independent?'design-review-independent':'design-review'}/step-${index+1}.png?v=20261125-attachment72`,location.href).href;
+      const src=new URL(`assets/${iconMode?'design-review-icons':independent?'design-review-independent':'design-review'}/step-${index+1}.png?v=20261207-weight450`,location.href).href;
       snapshots[index]=src;
       const button=frames[index].querySelector('button');
       const image=document.createElement('img');image.src=src;image.alt=`${steps[index][0]}：${steps[index][1]}`;
@@ -118,7 +119,7 @@
       const url=new URL('index.html',location.href);url.searchParams.set('design-capture','1');if(iconMode||independent)url.searchParams.set('knowledge-mode',iconMode?'icons':'independent');iframe.src=url.href;document.body.append(iframe);await loaded;clearTimeout(timeout);
       const win=iframe.contentWindow,doc=iframe.contentDocument,app=doc.querySelector('#app');
       if(!win.CatpawKnowledge||!win.CatpawDemoKeyboard||!window.htmlToImage)throw new Error('设计稿依赖未加载，请刷新后重试');
-      const style=doc.createElement('style');style.textContent='*{animation:none!important;transition:none!important;caret-color:transparent!important}#app{width:390px!important;height:844px!important;max-width:none!important;zoom:1!important;--composer-action-size:28px!important}';doc.head.append(style);
+      const style=doc.createElement('style');style.textContent='*{animation:none!important;transition:none!important;caret-color:transparent!important}#app{width:390px!important;height:844px!important;max-width:none!important;zoom:1!important;--composer-action-size:36px!important}';doc.head.append(style);
       await doc.fonts.ready;win.newChat();
       const click=selector=>{const element=doc.querySelector(selector);if(!element)throw new Error('缺少流程节点：'+selector);element.click();};
       for(let index=0;index<steps.length;index++) {

@@ -1,7 +1,10 @@
 /* Mobile adaptation of the desktop enterprise-knowledge picker. */
 (() => {
-  const independent = new URLSearchParams(location.search).get('knowledge-mode') === 'independent';
-  const iconMode = new URLSearchParams(location.search).get('knowledge-mode') === 'icons';
+  const params = new URLSearchParams(location.search);
+  // The main product demo uses Scheme 3; review/capture URLs retain explicit variants.
+  const mode = params.get('knowledge-mode') || (document.body.dataset.page === 'design-demo' && !params.has('design-capture') ? 'icons' : 'original');
+  const independent = mode === 'independent';
+  const iconMode = mode === 'icons';
   const individual = independent || iconMode;
   const databases = [
     { id:'product', name:'产品指南', description:'产品介绍、功能说明与使用指南' },

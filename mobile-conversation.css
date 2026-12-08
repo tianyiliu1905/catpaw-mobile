@@ -13,7 +13,7 @@
 }
 .app-header,.in-conversation .app-header {
   flex:none;
-  height:36px;
+  height:var(--cp-control-visual);
   min-width:0;
   gap:var(--space-3);
   margin:0 var(--space-4);
@@ -28,13 +28,13 @@
   display:flex;gap:2px;align-items:center;height:18px;margin:0;padding:0;
   background:transparent;color:var(--ds-text-4);font-size:var(--type-meta);line-height:18px;
 }
-.header-actions { flex:none;display:flex;align-items:center;gap:4px;height:36px;padding:0; }
+.header-actions { flex:none;display:flex;align-items:center;gap:0;height:var(--cp-control-visual);padding:0; }
 .app-header>#menu-button,.header-actions .icon-button {
   background:var(--ds-background-2);border:1px solid var(--ds-border-2);
   border-radius:var(--radius-pill);box-shadow:var(--header-control-shadow);
 }
 .app-header .icon-button,.in-conversation .app-header .icon-button {
-  width:36px;height:36px;flex:none;margin:0;padding:0;
+  width:var(--cp-control-visual);height:var(--cp-control-visual);flex:none;margin:0;padding:0;
 }
 .app-header svg { width:24px;height:24px; }
 .conversation-back-icon { display:none; }
@@ -69,7 +69,7 @@
 .composer .expand-input { width:var(--composer-action-size);height:var(--composer-action-size);padding:0;grid-column:5;grid-row:3;align-self:start; }
 .composer.is-multiline,.in-conversation .composer.is-multiline {
   grid-template-columns:var(--composer-action-size) minmax(0,1fr) auto var(--composer-action-size) var(--composer-action-size);
-  border-radius:var(--radius-lg);
+  border-radius:var(--cp-radius-composer);
 }
 .composer.is-multiline textarea,.in-conversation .composer.is-multiline textarea {
   grid-column:1/5;grid-row:3;align-self:start;min-height:48px;margin:0 0 10px;padding-left:4px;
@@ -90,32 +90,44 @@
   margin:0 var(--space-4);padding:0 0 var(--space-3);
   overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;
 }
-.in-conversation .message { margin:0 0 var(--space-4);font-size:var(--type-chat);line-height:var(--line-chat); }
+/* Native iOS chat roles are distinct from the app-shell palette. */
+.in-conversation .message { margin:0 0 var(--cp-chat-message-gap);font-size:var(--type-chat);line-height:var(--line-chat); }
 .in-conversation .message.user {
-  width:fit-content;max-width:calc(100% - 24px);margin-left:auto;
-  padding:var(--space-2) var(--space-3);border-radius:var(--radius-chat);
-  background:var(--ds-fill-3);white-space:pre-wrap;overflow-wrap:anywhere;
+  width:fit-content;max-width:88%;margin-left:auto;
+  padding:var(--chat-user-padding);border-radius:var(--cp-chat-user-radius);
+  color:var(--cp-chat-user-text);background:var(--cp-chat-user-background);
+  margin-bottom:var(--demo-chat-user-reply-gap);
+  white-space:pre-wrap;overflow-wrap:anywhere;
 }
 .in-conversation .message.assistant { padding:0;background:transparent;white-space:normal; }
 .answer-body {
-  min-width:0;padding:var(--space-2) var(--space-3);
-  border-radius:var(--radius-md) var(--radius-md) var(--radius-md) 0;
-  color:var(--ds-text-2);font-size:var(--type-chat);line-height:var(--line-chat);
+  min-width:0;padding:0;color:var(--cp-chat-markdown-text);
+  font-size:var(--type-chat);line-height:var(--line-chat);overflow-wrap:anywhere;
 }
-.answer-body p { margin:0; }
-.answer-body h2 { margin:0;font-size:var(--type-body);line-height:32px;font-weight:var(--weight-title); }
-.answer-body ol,.answer-body ul { margin:0;padding-left:20px; }
+.answer-body>* { margin:0; }
+.answer-body>*+* { margin-top:var(--cp-chat-block-gap); }
+.answer-body :is(h1,h2,h3,h4,h5,h6) { line-height:1.4;font-weight:var(--weight-emphasis); }
+.answer-body h1 { font-size:26px;font-weight:var(--weight-emphasis); }
+.answer-body h2 { font-size:22px;font-weight:var(--weight-emphasis); }
+.answer-body h3 { font-size:19px; }
+.answer-body h4 { font-size:17px; }
+.answer-body h5 { font-size:16px; }
+.answer-body h6 { font-size:15px; }
+.answer-body ol,.answer-body ul { padding-left:var(--cp-chat-list-indent); }
 .answer-body li { margin:0;padding:0; }
-.answer-body strong { font-weight:var(--weight-title); }
-.answer-body .answer-sources { margin-top:var(--space-3); }
-.answer-body a { color:var(--ds-link-4);text-underline-offset:3px; }
-.tool-step { margin:0 12px 8px;font-size:var(--type-meta);line-height:20px; }
-.reply-actions { display:flex;align-items:center;gap:6px;padding-top:8px;min-height:32px; }
-.reply-actions button { position:relative;width:24px;height:24px;padding:4px;border-radius:var(--radius-sm);display:grid;place-items:center; }
+.answer-body li+li { margin-top:var(--cp-chat-list-gap); }
+.answer-body strong { font-weight:var(--weight-emphasis); }
+.answer-body code { font-size:15px;font-weight:400;background:var(--cp-chat-inline-code);border-radius:4px;padding:1px 3px; }
+.answer-body a { color:var(--cp-chat-link);text-underline-offset:3px; }
+.tool-step { margin:0 0 8px;font-size:var(--type-meta);line-height:20px; }
+.reply-actions { display:flex;align-items:center;gap:var(--reply-action-gap);padding-top:8px;min-height:32px; }
+.reply-actions button { position:relative;width:var(--cp-chat-action-size);height:var(--cp-chat-action-size);padding:0;border-radius:0;display:grid;place-items:center start;color:var(--cp-chat-action); }
 .reply-actions button::after { content:"";position:absolute;inset:-4px; }
-.reply-actions button[aria-pressed=true] { background:var(--ds-primary-1);box-shadow:inset 0 0 0 1px var(--ds-primary-3); }
-.reply-actions time { font-size:var(--type-meta);line-height:20px;color:var(--ds-text-4);margin-left:2px; }
-.reply-status { font-size:var(--type-meta);line-height:20px;padding:4px 12px;color:var(--ds-text-5); }
+.reply-actions button img { display:block;flex:none;width:var(--reply-action-icon-size);height:var(--reply-action-icon-size);opacity:.6; }
+.reply-actions button[data-feedback] { color:var(--cp-chat-feedback); }
+.reply-actions button[aria-pressed=true] { background:transparent;box-shadow:none; }
+.reply-actions button[aria-pressed=true] { color:var(--cp-chat-user-text); }
+.reply-status { font-size:13px;line-height:18px;padding:4px 0;color:var(--cp-chat-metadata); }
 .stop-button span { width:10px;height:10px;background:var(--ds-text-7);border-radius:2px; }
 .editor-layer {
   position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;
@@ -127,7 +139,7 @@
 #editor-done { color:var(--ds-primary-6); }
 .editor-layer textarea { flex:1;min-height:0;resize:none;border:0;padding:12px 8px;font-size:var(--type-body);line-height:24px;background:transparent;color:var(--ds-text-2); }
 @media(min-width:600px) { .phone { --status-height:44px; } }
-.in-conversation .header-actions { width:80px;padding:0 1px; }
+.in-conversation .header-actions { width:calc(2 * var(--cp-control-visual));padding:0; }
 .composer:focus-within { border-color:var(--composer-border); }
 /* Empty input has no send button: let Auto occupy the unused voice slot. */
 .composer.is-multiline:not(.has-message) .model-button,
@@ -138,10 +150,10 @@
 
 /* Selected contexts sit above the text, as in Figma 5091:45587. */
 .composer .composer-contexts { grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-left:4px;margin-bottom:8px;min-width:0; }
-.composer-context-tag { display:inline-flex;align-items:center;gap:4px;max-width:100%;height:28px;padding:0 6px;border-radius:var(--radius-pill);font-size:14px;line-height:21px; }
+.composer-context-tag { display:inline-flex;align-items:center;gap:4px;max-width:100%;height:28px;padding:0 6px;border-radius:var(--radius-pill);font-size:var(--demo-tag-size);line-height:21px; }
 .expert-context { padding:0 8px 0 4px;background:var(--ds-fill-3);color:var(--ds-text-2); }
 .knowledge-context { padding:0 12px 0 10px;background:var(--ds-fill-3);color:var(--ds-text-2); }
-.composer-context-tag>button:first-child { display:inline-flex;align-items:center;gap:4px;min-width:0;padding:0;font-size:14px;line-height:21px;white-space:nowrap; }
+.composer-context-tag>button:first-child { display:inline-flex;align-items:center;gap:4px;min-width:0;padding:0;font-size:var(--demo-tag-size);line-height:21px;white-space:nowrap; }
 #expert-trigger>span { overflow:hidden;text-overflow:ellipsis; }
 #expert-trigger .expert-avatar { width:20px;height:20px;border-radius:50%;flex:none;stroke:none; }
 .context-remove { position:relative;display:grid;place-items:center;width:16px;height:16px;flex:none;padding:0; }
@@ -150,3 +162,41 @@
 .composer .composer-contexts .selected-skill { margin:0; }
 
 .composer:not(.is-multiline) .composer-contexts { margin-bottom:12px; }
+
+/* Let the transcript pass under the fixed header so its material blurs actual content. */
+.in-conversation { --chat-header-bottom:calc(var(--status-height) + var(--space-3) + var(--cp-control-visual) + var(--space-3)); }
+.in-conversation .app-header { position:relative;z-index:4; }
+.in-conversation .conversation {
+  margin-top:calc(-1 * var(--chat-header-bottom));
+  padding-top:var(--chat-header-bottom);
+  scroll-padding-top:var(--chat-header-bottom);
+}
+.in-conversation .app-surface::before {
+  content:"";position:absolute;inset:0 0 auto;height:var(--chat-header-bottom);
+  z-index:3;pointer-events:none;background:var(--cp-conversation);
+}
+.in-conversation.conversation-scrolled .app-surface::before {
+  /* A feathered material leaves the underlying text visible, like the native header. */
+  height:calc(var(--chat-header-bottom) + var(--demo-chat-header-feather));
+  background:color-mix(in srgb,var(--cp-conversation) var(--demo-chat-header-tint),transparent);
+  -webkit-backdrop-filter:blur(var(--demo-chat-header-blur));backdrop-filter:blur(var(--demo-chat-header-blur));
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.88) 65%,rgba(0,0,0,.35) 84%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.88) 65%,rgba(0,0,0,.35) 84%,transparent 100%);
+}
+
+/* A scheduled conversation displays the selected execution and its timestamp. */
+.scheduled-run { min-width:0; }
+.scheduled-run-divider { display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 20px;color:var(--cp-chat-metadata);font-size:12px;line-height:18px;font-weight:400; }
+.task-conversation .conversation-back-icon { width:20px;height:20px; }
+
+.conversation-menu { z-index:25; }
+/* Center the 24px Figma artboard in the shared 20px menu icon slot. */
+.conversation-menu .run-history-icon { margin-inline:calc((var(--cp-control-glyph) - 24px) / 2); }
+.conversation-options-sheet .conversation-name-input { width:100%;padding:14px;border:1px solid var(--cp-control-glass-stroke);border-radius:14px;background:var(--cp-surface-raised);color:var(--cp-primary);font:inherit; }
+.conversation-records { max-height:50vh;overflow:auto; }
+.conversation-record { display:flex;flex-direction:column;gap:6px;width:100%;padding:14px 0;text-align:left;background:transparent;color:var(--cp-primary);font:inherit;border-bottom:1px solid var(--cp-control-glass-stroke); }
+.conversation-record small { color:var(--cp-secondary);font-size:14px;line-height:20px; }
+.conversation-details { display:grid;grid-template-columns:auto 1fr;gap:16px;font-size:15px;line-height:22px; }
+.conversation-details dt { color:var(--cp-secondary); }
+.conversation-details dd { margin:0;overflow-wrap:anywhere; }
+.conversation-options-sheet .delete { color:var(--cp-destructive); }

@@ -34,9 +34,18 @@ let model = 'Auto';
 let lastFocus;
 let closeTimer;
 let toastTimer;
-const history = ['New Chat'];
+const history = ['搜索关键词信息并整理要点'];
 const savedChats = new Map();
-let activeChat = 'New Chat';
+const scheduledConversations = new Map();
+const chatTitles = new Map();
+const pinnedChats = new Set();
+const chatFiles = new Map();
+let activeChat = '搜索关键词信息并整理要点';
+function newConversationKey(title) {
+  let key = title;
+  for (let suffix = 2; history.includes(key); suffix++) key = title + ' (' + suffix + ')';
+  return key;
+}
 let replyTimer;
 let generating = false;
 const layer = $('#modal-layer');
@@ -53,17 +62,21 @@ function showSheet(html, type = '') {
   $('#sheet-handle').hidden = ['knowledge-sheet','skills-sheet','experts-sheet','commands-sheet','add-sheet'].includes(type.split(' ')[0]);
   content.innerHTML = html;
   $('#app-surface').inert = true;
+  const scheduledPage = $('#scheduled-page');
+  if (scheduledPage && !scheduledPage.hidden) scheduledPage.inert = true;
   // Focusing the entering sheet must not scroll the phone underneath it.
   sheet.focus({ preventScroll: true });
 }
 function closeSheet() {
   if (layer.hidden) return;
   layer.classList.add('closing');
-  $('#app-surface').inert = false;
+  $('#app-surface').inert = $('#app').classList.contains('scheduled-open');
+  if ($('#scheduled-page')) $('#scheduled-page').inert = false;
   closeTimer = setTimeout(() => {
     layer.hidden = true;
     layer.classList.remove('closing');
-    $('#app-surface').inert = false;
+    $('#app-surface').inert = $('#app').classList.contains('scheduled-open');
+    if ($('#scheduled-page')) $('#scheduled-page').inert = false;
     if (sheet.contains(document.activeElement) || document.activeElement === document.body) lastFocus?.focus({ preventScroll: true });
   }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
 }
@@ -126,7 +139,7 @@ document.addEventListener('keydown', event => {
   if ($('#app').classList.contains('sidebar-open')) {
     if (event.key === 'Escape') closeSidebar();
     if (event.key === 'Tab') {
-      const buttons = [...$('#side-nav').querySelectorAll('button')].filter(el => el.getClientRects().length);
+      const buttons = [...$('#side-nav').querySelectorAll('button,input')].filter(el => el.getClientRects().length);
       if (event.shiftKey && document.activeElement === buttons[0]) {event.preventDefault();buttons.at(-1).focus({preventScroll:true});}
       else if (!event.shiftKey && document.activeElement === buttons.at(-1)) {event.preventDefault();buttons[0].focus({preventScroll:true});}
     }
@@ -172,7 +185,7 @@ document.querySelectorAll('input[type=file]').forEach(input=>input.addEventListe
 $('#model-button').addEventListener('click',()=>showSheet(`<h2 class="sheet-title" id="sheet-title">选择模式</h2><div class="simple-list">${['Auto','快速','深度思考'].map(name=>`<button class="action-row" data-model="${name}">${name}${name===model?icon('check'):''}</button>`).join('')}</div>`));
 $('#project-button').addEventListener('click',()=>showSheet(`<h2 class="sheet-title" id="sheet-title">选择项目</h2><div class="simple-list">${['默认项目','日常灵感','工作空间'].map(name=>`<button class="action-row" data-project="${name}">${name}${name===$('#current-project').textContent?icon('check'):''}</button>`).join('')}</div>`));
 $('#cloud-button').addEventListener('click',()=>toast('云端模式 · 设计演示'));
-$('#more-button').addEventListener('click',()=>showSheet(`<h2 class="sheet-title" id="sheet-title">对话选项</h2><button class="action-row" data-action="new"><span class="row-icon">${icon('plus')}</span>开始新对话</button><p class="sheet-note">Catpaw Mobile · 交互设计 Demo</p>`));
+$('#more-button').addEventListener('click', openConversationMenu);
 $('#menu-button').addEventListener('click', openSidebar);
 $('#message').addEventListener('input',updateInput);
 $('#message').addEventListener('focus',() => {
@@ -194,8 +207,14 @@ $('#chat-form').addEventListener('submit',event=>{
   const text=$('#message').value.trim();
   if(!text)return;
   if (generating) finishReply();
-  if ($('#conversation').hidden) activeChat = text;
+  if ($('#conversation').hidden || scheduledConversations.has(activeChat)) {
+    activeChat = newConversationKey(text);
+    if (activeChat !== text) chatTitles.set(activeChat, text);
+    $('#conversation').replaceChildren();
+  }
   if (!history.includes(activeChat)) history.unshift(activeChat);
+  const attachments=[...document.querySelectorAll('input[type=file]')].flatMap(input=>[...input.files].map(file=>file.name));
+  if(attachments.length)chatFiles.set(activeChat,[...new Set([...(chatFiles.get(activeChat)||[]),...attachments])]);
   enterConversation();
   const user=document.createElement('div');user.className='message user';user.textContent=text;
   const knowledge = $('#message').knowledgeBases || [];
@@ -205,7 +224,7 @@ $('#chat-form').addEventListener('submit',event=>{
   }
   $('#conversation').append(user);
   const reply=document.createElement('div');reply.className='message assistant';
-  reply.innerHTML = answerMarkup();
+  reply.innerHTML = answerMarkup(text);
   $('#conversation').append(reply);
   const status=document.createElement('div');status.className='reply-status';status.textContent='正在整理回复';reply.append(status);
   generating = true;
@@ -226,19 +245,29 @@ $('#voice-button').addEventListener('click',()=>{
 
 // Preserve a conventional 390 × 844 phone viewport in desktop previews.
 function fitPhonePreview() {
-  const framePadding = document.documentElement.classList.contains('has-design-review') ? 104 : 48;
+  const framePadding = document.documentElement.classList.contains('has-design-review') ? 160 : document.documentElement.classList.contains('has-presentation-nav') ? 104 : 48;
   const scale = Math.min(1, (window.innerHeight - framePadding) / 844, (window.innerWidth - 48) / 390);
   const previewScale = Math.max(0.1, scale);
   document.documentElement.style.setProperty('--preview-scale', String(previewScale));
-  // Keep the requested visible 28px control size when the desktop frame is zoomed.
-  const effectiveScale = window.innerWidth >= 600 ? previewScale : 1;
-  document.documentElement.style.setProperty('--composer-action-size', `${28 / effectiveScale}px`);
+  // Native control dimensions scale with the phone instead of counter-scaling the preview.
+  document.documentElement.style.setProperty('--composer-action-size', 'var(--cp-composer-visual)');
 }
+const composerAreaObserver = new ResizeObserver(() => {
+  $('#app').style.setProperty('--composer-area-height', `${$('.composer-area').offsetHeight}px`);
+});
+composerAreaObserver.observe($('.composer-area'));
 window.addEventListener('resize', fitPhonePreview);
 fitPhonePreview();
 
 
-function answerMarkup() {
+function answerMarkup(prompt = '') {
+  if (/登录|表单/.test(prompt)) return `<article class="answer-body">
+    <p>已完成登录页改造，并同步补齐基础交互与样式细节。</p>
+    <h3>本次更新包括：</h3>
+    <ol><li>重构登录表单布局，提升信息层级与可读性</li><li>增加邮箱格式校验与必填提示</li><li>补充提交中、成功、失败三种状态反馈</li><li>优化移动端适配，确保在小屏设备上正常展示</li></ol>
+    <h3>变更文件：</h3>
+    <ul><li><code>src/pages/Login.tsx</code></li><li><code>src/components/FormInput.tsx</code></li><li><code>src/styles/login.css</code></li></ul>
+  </article>${replyActions()}`;
   return `<article class="answer-body">
     <p>可以。这个手机端 Demo 可以围绕<strong>开始任务、选择能力、查看结果</strong>三个环节组织，让操作保持简单、内容更容易阅读。</p>
     <h2>核心设计</h2>
@@ -259,6 +288,12 @@ function enterConversation() {
   $('#conversation').hidden=false;
   $('#new-chat-button').hidden=false;
   $('.app-header h1').textContent=activeChat === 'New Chat' ? '移动端交互设计与界面细节' : activeChat;
+  const scheduled=scheduledConversations.get(activeChat);
+  $('#app').classList.toggle('task-conversation',!!scheduled);
+  $('#menu-button').setAttribute('aria-label',scheduled?'返回定时任务':'打开导航');
+  $('#menu-button .conversation-back-icon use').setAttribute('href',scheduled?'#schedule-back':'#native-sidebar-toggle');
+  if(scheduled)$('.app-header h1').textContent=scheduled.task.title;
+  $('.app-header h1').textContent=chatTitles.get(activeChat)||$('.app-header h1').textContent;
   $('.app-header h1').title=$('.app-header h1').textContent;
   $('#message').rows=1;
 }
@@ -266,7 +301,7 @@ function finishReply() {
   clearTimeout(replyTimer);
   generating=false;
   document.querySelectorAll('.reply-status').forEach(el=>el.remove());
-  if (!$('#conversation').hidden) savedChats.set(activeChat, $('#conversation').innerHTML);
+  if (!$('#conversation').hidden && !scheduledConversations.has(activeChat)) savedChats.set(activeChat, $('#conversation').innerHTML);
   updateInput();
 }
 function newChat() {
@@ -274,7 +309,8 @@ function newChat() {
   finishReply();
   window.CatpawKnowledge?.clear();
   closeSidebar();
-  $('#app').classList.remove('in-conversation');
+  $('#app').classList.remove('in-conversation','task-conversation');
+  $('#menu-button').setAttribute('aria-label','打开导航');
   $('#conversation').replaceChildren();
   $('#conversation').hidden=true;
   $('#welcome').hidden=false;
@@ -293,16 +329,35 @@ function openHistory(index) {
   closeSidebar();
   activeChat=history[index];
   enterConversation();
+  const scheduled = scheduledConversations.get(activeChat);
+  if (scheduled) {
+    window.CatpawTaskConversation.selectRun(scheduled.selectedRunId);
+    return;
+  }
   $('#conversation').innerHTML=savedChats.get(activeChat)||`<div class="message user">帮我整理手机端的设计方案，补齐界面细节与多行输入交互。</div><div class="message assistant">${answerMarkup()}</div>`;
   $('#conversation').scrollTop=0;
 }
 function renderHistory() {
   const list=$('#side-history');list.replaceChildren();
-  history.forEach((title,index)=>{
-    const button=document.createElement('button');button.className='side-history-item'+(title===activeChat?' active':'');
+  const query = $('#side-search')?.value.trim() || '';
+  history.sort((a,b)=>Number(pinnedChats.has(b))-Number(pinnedChats.has(a)));
+  history.forEach((key,index)=>{
+    const scheduled = scheduledConversations.get(key);
+    const title = chatTitles.get(key) || scheduled?.task.title || key;
+    const button=document.createElement('button');button.className='side-history-item'+(key===activeChat?' active':'');
     button.dataset.chat=String(index);
-    button.innerHTML=`${icon('loader')}<span class="history-title"></span><time>刚刚</time>`;
-    button.querySelector('.history-title').textContent=title;
+    button.innerHTML='<span class="history-title"></span>';
+    const searchTitle = scheduled ? '定时任务 · '+scheduled.task.title : key;
+    button.hidden = !title.includes(query) && !searchTitle.includes(query);
+    button.querySelector('.history-title').textContent=(pinnedChats.has(key)?'置顶 · ':'')+title;
+    if (scheduled) {
+      const clock = document.createElement('img');
+      clock.className = 'scheduled-history-marker';
+      clock.src = 'assets/figma/clock.svg';
+      clock.alt = '';
+      button.append(clock);
+      button.setAttribute('aria-description', '定时任务');
+    }
     list.append(button);
   });
 }
@@ -346,8 +401,8 @@ $('#side-nav').addEventListener('click',event=>{
   if(nav==='device'){showSheet('<h2 class="sheet-title" id="sheet-title">我的设备</h2><p class="sheet-note">当前使用云端工作空间</p>');return;}
   if(nav==='sites'){fillPrompt('帮我创建一个网站');return;}
   if(nav==='connectors'){showSheet('<h2 class="sheet-title" id="sheet-title">连接器</h2><p class="sheet-note">连接常用工具，将资料带入对话。</p><p class="sheet-note">当前 Demo 尚未连接外部服务</p>');return;}
-  if(nav==='scheduled'){showSheet('<h2 class="sheet-title" id="sheet-title">定时任务</h2><p class="sheet-note">暂无定时任务</p><p class="sheet-note">定时执行能力将在接入服务后开放</p>');return;}
-  if(nav==='settings'){showSheet('<h2 class="sheet-title" id="sheet-title">设置</h2><p class="sheet-note">Catpaw Mobile · 设计演示<br>当前工作空间：Cloud<br>尚未连接真实 AI 服务</p>');}
+  if(nav==='scheduled'){window.CatpawScheduled.open();return;}
+  if(nav==='settings') window.CatpawAppearance.open();
 });
 $('#conversation').addEventListener('click',async event=>{
   const button=event.target.closest('[data-copy-reply]');if(!button)return;
@@ -357,10 +412,9 @@ $('#conversation').addEventListener('click',async event=>{
 renderHistory();
 
 
-function replyActions() {
-  const now = new Date();
-  const stamp = `${now.getMonth()+1}月${now.getDate()}日 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-  return `<div class="reply-actions"><button data-copy-reply aria-label="复制回复"><img src="assets/figma/copy.svg" alt=""></button><button data-feedback="like" aria-label="赞同回复" aria-pressed="false"><img src="assets/figma/like.svg" alt=""></button><button data-feedback="dislike" aria-label="不赞同回复" aria-pressed="false"><img src="assets/figma/dislike.svg" alt=""></button><time datetime="${now.toISOString()}">${stamp}</time></div>`;
+function replyActions(feedback) {
+  const feedbackButton = (type, label) => `<button data-feedback="${type}" aria-label="${label}" aria-pressed="${feedback === type}"><img src="assets/figma/reply-${type}-${feedback === type ? 'filled' : 'outline'}.svg" alt=""></button>`;
+  return `<div class="reply-actions"><button data-copy-reply aria-label="复制回复"><img src="assets/figma/reply-copy-outline.svg" alt=""></button>${feedbackButton('like','赞同回复')}${feedbackButton('dislike','不赞同回复')}</div>`;
 }
 // Keep keyboard activation in the user's original pointer event on a real textarea.
 $('#chat-form').addEventListener('click', event => {
@@ -395,8 +449,168 @@ $('#conversation').addEventListener('click', event => {
   const wasPressed=button.getAttribute('aria-pressed')==='true';
   button.closest('.reply-actions').querySelectorAll('[data-feedback]').forEach(el=>el.setAttribute('aria-pressed','false'));
   button.setAttribute('aria-pressed',String(!wasPressed));
+  button.closest('.reply-actions').querySelectorAll('[data-feedback]').forEach(el=>{
+    el.querySelector('img').src=`assets/figma/reply-${el.dataset.feedback}-${el.getAttribute('aria-pressed')==='true'?'filled':'outline'}.svg`;
+  });
   if(!wasPressed)toast('已记录反馈');
-  savedChats.set(activeChat,$('#conversation').innerHTML);
+  const scheduled = scheduledConversations.get(activeChat);
+  if (scheduled) {
+    if (wasPressed) scheduled.feedback.delete(scheduled.selectedRunId);
+    else scheduled.feedback.set(scheduled.selectedRunId, button.dataset.feedback);
+  } else savedChats.set(activeChat,$('#conversation').innerHTML);
 });
 new ResizeObserver(() => updateInput()).observe($('#app'));
 updateInput();
+
+// A reproducible conversation fixture for reviewing the Figma content against native styling.
+if (new URLSearchParams(location.search).get('conversation') === 'login') {
+  activeChat = '优化登录页体验';
+  if (!history.includes(activeChat)) history.unshift(activeChat);
+  enterConversation();
+  const user = document.createElement('div');
+  user.className = 'message user';
+  user.textContent = '帮我优化登录页体验，补上表单校验、状态反馈和移动端适配，直接改代码。';
+  const reply = document.createElement('div');
+  reply.className = 'message assistant';
+  reply.innerHTML = answerMarkup('登录');
+  $('#conversation').replaceChildren(user, reply);
+  savedChats.set(activeChat, $('#conversation').innerHTML);
+  renderHistory();
+}
+
+// The header material reflects the transcript's own scroll position, including restored chats.
+function updateConversationHeader() {
+  $('#app').classList.toggle('conversation-scrolled', !$('#conversation').hidden && $('#conversation').scrollTop > 1);
+}
+$('#conversation').addEventListener('scroll', updateConversationHeader, {passive:true});
+new MutationObserver(updateConversationHeader).observe($('#conversation'), {attributes:true, attributeFilter:['hidden'], childList:true});
+updateConversationHeader();
+
+const scheduledRunTime = new Intl.DateTimeFormat('zh-CN', {
+  timeZone:'Asia/Shanghai', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false
+});
+function formatScheduledRunTime(at) { return scheduledRunTime.format(new Date(at)); }
+function scheduledRunMarkup(task, run, feedback) {
+  return `<section class="scheduled-run" data-run-id="${escapeChatText(run.id)}"><div class="scheduled-run-divider"><time datetime="${escapeChatText(run.at)}">${formatScheduledRunTime(run.at)}</time></div><div class="message user">${escapeChatText(run.prompt || task.description)}</div><div class="message assistant"><article class="answer-body"><p>${escapeChatText(run.summary)}</p><ul>${run.items.map(item=>`<li>${escapeChatText(item)}</li>`).join('')}</ul></article>${replyActions(feedback)}</div></section>`;
+}
+window.CatpawTaskConversation={
+  open(task,runs,onBack){
+    finishReply();
+    const existing=[...scheduledConversations.values()].find(item=>item.task.id===task.id);
+    const key=existing?.key || newConversationKey('定时任务 · '+task.title);
+    const record={key,task,runs,onBack,feedback:existing?.feedback || new Map()};
+    scheduledConversations.set(key,record);
+    activeChat=key;
+    if(!history.includes(key))history.unshift(key);
+    closeSidebar();enterConversation();
+    this.selectRun(runs.at(-1)?.id);
+    updateInput();renderHistory();
+  },
+  runs(){
+    return (scheduledConversations.get(activeChat)?.runs || []).slice().reverse();
+  },
+  get currentRunId(){
+    return scheduledConversations.get(activeChat)?.selectedRunId;
+  },
+  selectRun(id){
+    const record=scheduledConversations.get(activeChat);
+    if (!record) return;
+    const run=record.runs.find(item=>item.id===id);
+    record.selectedRunId=run?.id;
+    const conversation=$('#conversation');
+    conversation.innerHTML=run ? scheduledRunMarkup(record.task,run,record.feedback.get(id)) : '<p class="sheet-note">暂无运行记录</p>';
+    conversation.scrollTop=0;
+    updateConversationHeader();
+  }
+};
+$('#menu-button').addEventListener('click',event=>{
+  const record=scheduledConversations.get(activeChat);
+  if(!$('#app').classList.contains('task-conversation')||!record)return;
+  event.preventDefault();event.stopImmediatePropagation();finishReply();record.onBack();
+},true);
+
+// Conversation actions share the task menu's native-style material and row metrics.
+let conversationMenu;
+const escapeChatText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function closeConversationMenu(restore=true){
+  conversationMenu?.remove();conversationMenu=null;
+  $('#more-button').setAttribute('aria-expanded','false');
+  if(restore)$('#more-button').focus({preventScroll:true});
+}
+function conversationMenuIcon(name){
+  const paths={
+    pin:'M15 3l6 6-4 2-2 5-3 1-5-5 1-3 5-2zM10 14l-6 6',
+    rename:'M4 4h7M4 8h4M6 20l1-5L17 5a2.1 2.1 0 0 1 3 3L10 18z',
+    info:'M12 11v6M12 7h.01'
+  };
+  if(name==='records')return '<img class="task-menu-asset run-history-icon" src="assets/figma/run-history.svg" alt="">';
+  if(name==='delete')return icon('task-delete');
+  if(name==='files')return `<svg aria-hidden="true"><use href="#file" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" style="stroke:currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${name==='info'?'<circle cx="12" cy="12" r="9"/>':''}<path d="${paths[name]}"/></svg>`;
+}
+function openConversationMenu(){
+  if(conversationMenu){closeConversationMenu();return;}
+  const trigger=$('#more-button'),host=$('#app-surface');
+  const items=[...(scheduledConversations.has(activeChat)?[['records','运行记录']]:[]),['pin',pinnedChats.has(activeChat)?'取消置顶':'置顶'],['rename','重命名'],['files','文件'],['info','详情'],['delete','删除']];
+  conversationMenu=document.createElement('div');
+  conversationMenu.className='scheduled-task-menu conversation-menu';
+  conversationMenu.setAttribute('role','menu');conversationMenu.setAttribute('aria-label','对话选项');
+  conversationMenu.title='保持ios/安卓原生';
+  conversationMenu.innerHTML=items.map(([action,label])=>`<button type="button" role="menuitem" data-chat-action="${action}" class="${action==='delete'?'delete':''}">${conversationMenuIcon(action)}<span>${label}</span></button>`).join('');
+  window.CatpawRunHistoryReview?.configureMenu(conversationMenu);
+  host.append(conversationMenu);
+  trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','true');
+  const bounds=host.getBoundingClientRect(),rect=trigger.getBoundingClientRect(),scale=bounds.width/host.offsetWidth;
+  conversationMenu.style.left=Math.max(12,Math.min(host.clientWidth-conversationMenu.offsetWidth-12,(rect.right-bounds.left)/scale-conversationMenu.offsetWidth))+'px';
+  conversationMenu.style.top=Math.max(8,Math.min(host.clientHeight-conversationMenu.offsetHeight-12,(rect.bottom-bounds.top)/scale+8))+'px';
+  const controls = [...conversationMenu.querySelectorAll('button')];
+  controls[0].focus({preventScroll:true});
+  conversationMenu.addEventListener('click',event=>{
+    const action=event.target.closest('[data-chat-action]')?.dataset.chatAction;if(!action)return;
+    closeConversationMenu();handleConversationAction(action);
+  });
+  conversationMenu.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();closeConversationMenu();return;}
+    if(event.key==='Tab'){closeConversationMenu(false);return;}
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+    event.preventDefault();const index=controls.indexOf(document.activeElement);
+    controls[event.key==='Home'?0:event.key==='End'?controls.length-1:(index+(event.key==='ArrowDown'?1:-1)+controls.length)%controls.length].focus();
+  });
+}
+function handleConversationAction(action){
+  const key=activeChat,title=chatTitles.get(key)||$('.app-header h1').textContent;
+  const heading=text=>`<h2 class="sheet-title" id="sheet-title">${text}</h2>`;
+  if(action==='pin'){
+    if(!history.includes(key)&&key)history.unshift(key);
+    pinnedChats.has(key)?pinnedChats.delete(key):pinnedChats.add(key);renderHistory();toast(pinnedChats.has(key)?'已置顶对话':'已取消置顶');return;
+  }
+  if(action==='records'){
+    const runs=window.CatpawTaskConversation.runs();
+    showSheet(heading('运行记录')+`<div class="conversation-records">${runs.map((run,index)=>`<button type="button" class="conversation-record" data-run-index="${index}"><span>${formatScheduledRunTime(run.at)}</span><small>${escapeChatText(run.summary||'查看运行结果')}</small></button>`).join('')||'<p class="sheet-note">暂无运行记录</p>'}</div>`,'conversation-options-sheet');
+    content.querySelectorAll('[data-run-index]').forEach(button=>button.addEventListener('click',()=>{
+      const run=runs[Number(button.dataset.runIndex)];closeSheet();
+      window.CatpawTaskConversation.selectRun(run.id);
+    }));return;
+  }
+  if(action==='rename'){
+    showSheet(heading('重命名')+`<form id="rename-chat-form"><input class="conversation-name-input" aria-label="对话名称" maxlength="100" required value="${escapeChatText(title)}"><button class="action-row" type="submit">保存</button></form>`,'conversation-options-sheet');
+    const input=content.querySelector('input');input.focus({preventScroll:true});input.select();
+    content.querySelector('form').addEventListener('submit',event=>{event.preventDefault();const name=input.value.trim();if(!name){input.setCustomValidity('请输入对话名称');input.reportValidity();return;}chatTitles.set(key,name);enterConversation();renderHistory();closeSheet();});input.addEventListener('input',()=>input.setCustomValidity(''));return;
+  }
+  if(action==='files'){
+    const files=chatFiles.get(key)||[];
+    showSheet(heading('文件')+(files.length?files.map(name=>`<div class="action-row">${icon('file')}<span>${escapeChatText(name)}</span></div>`).join(''):'<p class="sheet-note">此对话暂无文件</p>'),'conversation-options-sheet');return;
+  }
+  if(action==='info'){
+    const task=scheduledConversations.get(key);
+    showSheet(heading('详情')+`<dl class="conversation-details"><dt>对话名称</dt><dd>${escapeChatText(title)}</dd><dt>类型</dt><dd>${task?'定时任务对话':'普通对话'}</dd><dt>工作空间</dt><dd>${escapeChatText(task?.task.project||$('#current-project').textContent)}</dd>${task?`<dt>运行次数</dt><dd>${task.runs.length}</dd>`:''}</dl>`,'conversation-options-sheet');return;
+  }
+  if(action==='delete'){
+    showSheet(heading('删除对话')+`<p class="sheet-note">删除“${escapeChatText(title)}”的对话记录？${scheduledConversations.has(key)?'定时任务将保留。':''}</p><button type="button" class="action-row delete" id="confirm-delete-chat">删除</button><button type="button" class="action-row" id="cancel-delete-chat">取消</button>`,'conversation-options-sheet');
+    $('#cancel-delete-chat').onclick=closeSheet;
+    $('#confirm-delete-chat').onclick=()=>{newChat();savedChats.delete(key);scheduledConversations.delete(key);chatTitles.delete(key);chatFiles.delete(key);pinnedChats.delete(key);const index=history.indexOf(key);if(index!==-1)history.splice(index,1);renderHistory();closeSheet();toast('已删除对话');};
+  }
+}
+document.addEventListener('pointerdown',event=>{if(conversationMenu&&!conversationMenu.contains(event.target)&&!$('#more-button').contains(event.target))closeConversationMenu(false);},true);
+$('#conversation').addEventListener('scroll',()=>{if(conversationMenu)closeConversationMenu(false);},{passive:true});
+window.addEventListener('resize',()=>{if(conversationMenu)closeConversationMenu(false);});

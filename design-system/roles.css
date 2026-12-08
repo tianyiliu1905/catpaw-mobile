@@ -1,0 +1,62 @@
+/* Compatibility roles keep existing component selectors while migrating the source. */
+:root {
+  --ds-background-1:var(--cp-sidebar);--ds-background-2:var(--cp-conversation);--ds-background-3:var(--cp-surface-sunken);--ds-background-4:var(--cp-page);--ds-background-5:var(--cp-secondary-fill);--ds-background-6:var(--cp-fill);--ds-background-7:var(--cp-scrim);
+  --ds-fill-1:var(--cp-surface-raised);--ds-fill-2:var(--cp-secondary-fill);--ds-fill-3:var(--cp-tertiary-fill);--ds-fill-4:var(--cp-fill);--ds-fill-5:var(--cp-secondary-fill);--ds-fill-6:var(--cp-secondary);--ds-fill-7:var(--cp-primary);--ds-fill-8:var(--cp-primary);--ds-fill-9:var(--cp-bright-fill);--ds-fill-10:var(--cp-bright-fill);
+  --ds-text-1:var(--cp-primary);--ds-text-2:var(--cp-primary);--ds-text-3:var(--cp-secondary);--ds-text-4:var(--cp-tertiary);--ds-text-5:var(--cp-page-search-placeholder);--ds-text-6:var(--cp-quaternary-fill);--ds-text-7:var(--cp-on-bright-fill);--ds-text-8:var(--cp-on-accent);
+  --ds-border-1:var(--cp-glass-highlight);--ds-border-2:var(--cp-control-glass-stroke);--ds-border-3:var(--cp-row-divider);--ds-border-4:var(--cp-fill);
+  --ds-primary-1:var(--cp-online-fill);--ds-primary-2:var(--cp-online-fill);--ds-primary-3:var(--cp-online);--ds-primary-4:var(--cp-online);--ds-primary-5:var(--cp-online);--ds-primary-6:var(--cp-online);
+  --ds-success-1:var(--cp-online-fill);--ds-success-2:var(--cp-online-fill);--ds-success-3:var(--cp-online);--ds-success-4:var(--cp-online);--ds-success-5:var(--cp-online);--ds-success-6:var(--cp-online);
+  --ds-warning-1:var(--cp-warm-badge-fill);--ds-warning-2:var(--cp-warm-badge-fill);--ds-warning-3:var(--demo-annotation-orange);--ds-warning-4:var(--demo-annotation-orange);--ds-warning-5:var(--demo-annotation-orange);--ds-warning-6:var(--cp-warning);
+  --ds-danger-1:var(--cp-destructive-fill);--ds-danger-2:var(--cp-destructive-fill);--ds-danger-3:var(--cp-destructive);--ds-danger-4:var(--cp-destructive);--ds-danger-5:var(--cp-destructive);--ds-danger-6:var(--cp-destructive);
+  --ds-link-1:var(--cp-secondary-fill);--ds-link-2:var(--cp-secondary-fill);--ds-link-3:var(--cp-activity);--ds-link-4:var(--cp-activity);--ds-link-5:var(--cp-activity);--ds-link-6:var(--cp-activity);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:var(--cp-page-horizontal);--space-5:var(--cp-section-spacing);--space-6:32px;
+  --radius-sm:var(--cp-radius-item);--radius-md:var(--cp-radius-md);--radius-lg:var(--cp-radius-card);--radius-panel:var(--cp-radius-sheet);--radius-pill:var(--cp-radius-capsule);--menu-radius:var(--cp-radius-dialog);
+  --weight-body:400;--weight-emphasis:450;--weight-title:var(--cp-type-title-medium-weight);
+  --font:"SF Pro Text","PingFang SC","Segoe UI","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+  --type-hero:var(--cp-type-display-small-size);--type-title:var(--cp-type-title-medium-size);--type-nav:var(--cp-type-body-large-size);--type-body:var(--cp-type-body-large-size);--type-label:var(--cp-type-body-medium-size);--type-caption:var(--cp-type-body-small-size);--type-meta:var(--cp-type-label-medium-size);
+  --type-chat:var(--cp-type-markdown-body-size);--line-chat:var(--cp-type-markdown-body-line);--line-body:1.5;--radius-chat:var(--cp-radius-dialog);--radius-composer-single:var(--cp-radius-composer);
+  --touch-target:var(--cp-control-hit);--composer-action-size:var(--cp-composer-visual);--icon-stroke:1.8;
+  --skill-bg:var(--cp-tertiary-fill);--skill-text:var(--cp-primary);--composer-border:var(--cp-secondary-fill);
+  --composer-shadow:0 4px 16px var(--cp-faint-fill);--drawer-shadow:-10px 0 32px var(--cp-shadow);--toast-shadow:0 4px 20px var(--cp-shadow);--preview-shadow:0 20px 80px var(--cp-shadow);
+  --header-control-shadow:0 4px 20px -6px var(--cp-faint-fill),0 2px 12px var(--cp-faint-fill);--composer-floating-shadow:0 12px 32px var(--cp-shadow);
+  --muted:var(--cp-tertiary);--surface:var(--cp-tertiary-fill);--green:var(--cp-online);
+  /* Product-reviewed demo geometry; native has no matching attachment-grid contract. */
+  --demo-scheduled-tabs-height:40px;--demo-annotation-orange:#ff9500;--demo-input-min-size:16px;--demo-attachment-height:72px;--demo-attachment-label-size:14px;--demo-attachment-top:14px;--demo-attachment-bottom:10px;--demo-sheet-height:356px;--demo-tag-size:14px;--demo-knowledge-row-height:60px;
+  /* Reviewed scheduled-task component roles; native source snapshots remain unchanged. */
+  --scheduled-menu-icon-size:19px;
+  --scheduled-menu-item-start-padding:12px;
+  --scheduled-menu-control-size:24px;
+  --scheduled-menu-right-offset:1px;
+  --scheduled-card-top-padding:12px;
+  --scheduled-card-bottom-padding:16px;
+  --scheduled-description-top-gap:8px;
+  --scheduled-description-bottom-gap:14px;
+  --scheduled-tab-idle-text:color-mix(in srgb,var(--cp-tertiary) 80%,transparent);
+  --scheduled-tab-selected-text:var(--cp-primary);
+  --scheduled-track-fill:var(--cp-secondary-fill);
+  --scheduled-tag-icon-offset-y:-1px;
+  --scheduled-tags-offset-x:-2px;
+  --scheduled-pill-start-padding:8px;
+  --scheduled-pill-end-padding:12px;
+  --scheduled-pill-fill:var(--cp-secondary-fill);
+  --scheduled-card-fill:var(--cp-surface-raised);
+  --scheduled-title-size:var(--cp-type-title-medium-size);
+  --scheduled-title-line:var(--cp-type-title-medium-line);
+  --scheduled-title-weight:var(--cp-type-title-medium-weight);
+  --scheduled-description-color:var(--cp-tertiary);
+  --scheduled-description-size:var(--cp-type-body-medium-size);
+  --scheduled-description-line:var(--cp-type-body-medium-line);
+  --scheduled-pill-size:var(--cp-type-automation-pill-size);
+  --scheduled-pill-line:var(--cp-type-automation-pill-line);
+  --scheduled-pill-weight:var(--weight-body);
+  /* Original Figma assets stay 24px; reviewed display size is 18px. */
+  --reply-action-icon-size:18px;
+  --reply-action-gap:12px;
+  --chat-user-padding:14px;
+  --demo-chat-user-reply-gap:24px;
+  --demo-chat-header-blur:6px;
+  --demo-chat-header-feather:36px;
+  --demo-chat-header-tint:22%;
+  /* Existing avatar artwork is an identity asset, not a UI surface palette. */
+  --expert-data-background:#267fce;--expert-data-face:#dff2ff;--expert-data-accent:#185b93;--expert-product-background:#ee8546;--expert-product-face:#fff0e1;--expert-product-accent:#995027;--expert-analysis-background:#795acb;--expert-analysis-face:#efe9ff;--expert-analysis-accent:#533a95;--expert-frontend-background:#35a77a;--expert-frontend-face:#e0f7eb;--expert-frontend-accent:#256f52;
+}
