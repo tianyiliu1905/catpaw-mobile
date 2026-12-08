@@ -353,7 +353,7 @@ function renderHistory() {
     if (scheduled) {
       const clock = document.createElement('img');
       clock.className = 'scheduled-history-marker';
-      clock.src = 'assets/figma/clock.svg';
+      clock.src = 'assets/figma/alarm-clock.svg';
       clock.alt = '';
       button.append(clock);
       button.setAttribute('aria-description', '定时任务');

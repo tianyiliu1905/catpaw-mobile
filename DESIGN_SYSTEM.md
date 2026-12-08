@@ -186,7 +186,7 @@ Scheduled-task tags use `--scheduled-pill-start-padding: 8px` and `--scheduled-p
 
 ## Scheduled-task conversations
 
-In sidebar history, scheduled conversations show the task or renamed conversation title with the outline clock from Figma component **图标/时间/时钟** (`172:18738`) at the trailing edge. The 18px clock uses the same secondary icon color as the project action above it. Both icons are centered in the same 20px column. Long titles fade over the 32px before the clock column. The full title remains searchable and available to screen readers. The whole row opens the conversation.
+In sidebar history, scheduled conversations show the task or renamed conversation title with the outline alarm clock from Figma component **图标/时间/闹钟** (`172:18446`) at the trailing edge. The 18px icon uses the same secondary color as the project action above it. Both icons are centered in the same 20px column. Long titles fade over the 32px before the icon column. The full title remains searchable and available to screen readers. The whole row opens the conversation.
 
 Clicking a task card or activating it with Enter or Space opens its latest execution. Each execution shows one saved prompt and one reply under its Shanghai-local timestamp. The sidebar has one entry per task. **AI 产品早报** includes seven sample weekday executions. Other demo tasks include three. **立即运行** adds an execution to the task’s history. Selecting an entry in **运行记录** displays that execution’s prompt and reply. Sending a follow-up starts a regular chat. The header back control returns to the originating task tab and list position. Editing remains in the three-dot menu. Templates continue to open a new-task draft. No live scheduling or external information retrieval is performed.
 
