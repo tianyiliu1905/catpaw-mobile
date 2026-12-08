@@ -204,8 +204,8 @@
     taskMenu.setAttribute('aria-label',task.title+'的操作');
     const menuIcon=name=>`<img class="task-menu-asset" src="assets/figma/task-menu/${name}.svg" alt="">`;
     const actions = [
-      ['run', '立即运行', menuIcon('run')],
-      ['toggle', task.state === 'active' ? '暂停' : '启用', task.state === 'active' ? menuIcon('pause') : svg('task-resume')],
+      ['run', '立即运行', menuIcon('run-now')],
+      ['toggle', task.state === 'active' ? '暂停' : '启用', menuIcon(task.state === 'active' ? 'pause' : 'run')],
       ['edit', '编辑', menuIcon('edit')],
       ['delete', '删除', menuIcon('delete')]
     ];

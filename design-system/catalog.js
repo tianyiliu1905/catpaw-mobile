@@ -56,7 +56,10 @@
     templateList.hidden = !showTemplates;
     $('#catalog-task-card').hidden = showTemplates;
     $('#catalog-card-contracts').hidden = showTemplates;
-    menu.querySelector('[data-example-action=toggle]').lastElementChild.textContent = category === 'paused' ? '启用' : '暂停';
+    const toggle = menu.querySelector('[data-example-action=toggle]');
+    const paused = category === 'paused';
+    toggle.querySelector('span').textContent = paused ? '启用' : '暂停';
+    toggle.querySelector('img').src = paused ? 'assets/figma/task-menu/run.svg' : 'assets/figma/task-menu/pause.svg';
     if (focus) tab.focus();
   }
   tabs.forEach(tab=>{tab.onclick=()=>selectTab(tab);tab.onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const index=tabs.indexOf(tab);selectTab(tabs[event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowRight'?1:2))%3],true);}};});
