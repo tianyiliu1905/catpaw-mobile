@@ -7,12 +7,12 @@
   <title>设计 Demo · Catpaw Mobile</title>
   <link rel="stylesheet" href="design-tokens.css?v=20261208-tag-optical">
   <link rel="stylesheet" href="styles.css?v=20261207-weight450">
-  <link rel="stylesheet" href="mobile-conversation.css?v=20261208-history-45">
+  <link rel="stylesheet" href="mobile-conversation.css?v=20261208-history-header">
   <link rel="stylesheet" href="knowledge-picker.css?v=20261207-weight450">
   <link rel="stylesheet" href="vendor/ios-kit/keyboard.css">
   <link rel="stylesheet" href="demo-keyboard.css?v=20261207-ios-weights">
   <link rel="stylesheet" href="presentation-pages.css?v=20261208-scheduled-gallery">
-  <link rel="stylesheet" href="mobile-navigation.css?v=20261208-template-spacing">
+  <link rel="stylesheet" href="mobile-navigation.css?v=20261208-task-header-alignment">
   <link rel="stylesheet" href="design-system/components.css?v=20261208-action-capsule">
   <script src="design-system/appearance.js?v=20261207-ios-weights"></script>
 </head>
@@ -95,7 +95,7 @@
     <div class="app-surface" id="app-surface">
     <button class="sidebar-dismiss" id="sidebar-dismiss" aria-label="收起导航" hidden></button>
     <header class="app-header">
-      <button class="icon-button" id="menu-button" aria-label="打开导航" aria-controls="side-nav" aria-expanded="false"><svg class="drawer-menu-icon" aria-hidden="true"><use href="#sidebar-menu"/></svg><svg class="home-menu-icon" aria-hidden="true"><use href="#native-sidebar-toggle"/></svg><svg class="conversation-back-icon" aria-hidden="true"><use href="#native-sidebar-toggle"/></svg></button>
+      <button class="icon-button header-leading-control" id="menu-button" aria-label="打开导航" aria-controls="side-nav" aria-expanded="false"><svg class="drawer-menu-icon" aria-hidden="true"><use href="#sidebar-menu"/></svg><svg class="home-menu-icon" aria-hidden="true"><use href="#native-sidebar-toggle"/></svg><svg class="conversation-back-icon" aria-hidden="true"><use href="#native-sidebar-toggle"/></svg></button>
       <div class="header-title"><h1>新对话</h1><button class="cloud-badge" id="cloud-button"><img src="assets/figma/cloud.svg" alt="">云端</button></div>
       <div class="header-actions" role="group" aria-label="对话操作"><button class="icon-button new-chat-button" id="new-chat-button" aria-label="新建对话" hidden><img src="assets/figma/new-chat.svg" alt=""></button><button class="icon-button more-button" id="more-button" aria-label="更多选项"><img src="assets/figma/more.svg" alt=""></button></div>
     </header>
@@ -109,9 +109,9 @@
     <div class="toast" id="toast" role="status" hidden></div>
     <input type="file" id="file-input" hidden multiple><input type="file" id="photo-input" accept="image/*" hidden multiple><input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
   </main>
-  <script src="app.js?v=20261208-history-45"></script>
+  <script src="app.js?v=20261208-chat-menu-divider"></script>
   <script src="scheduled-templates.js?v=20261208-ios-glyphs"></script>
-  <script src="mobile-navigation.js?v=20261208-history-fade"></script>
+  <script src="mobile-navigation.js?v=20261208-task-menu-divider"></script>
   <script src="knowledge-picker.js?v=20261208-default-scheme3"></script>
   <script src="vendor/ios-kit/keyboard.js"></script>
   <script src="demo-keyboard.js?v=20261123-review16"></script>

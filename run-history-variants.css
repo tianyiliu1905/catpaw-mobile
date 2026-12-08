@@ -82,13 +82,11 @@
 }
 .run-history-row > svg { color:var(--cp-tertiary);opacity:.65; }
 .run-history-current { flex:none;color:var(--cp-disabled-navigation-foreground);font-size:var(--cp-type-body-medium-size);line-height:var(--cp-type-body-medium-line); }
-.run-history-row svg,.run-history-page-header svg { width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
-.run-history-page { position:absolute;inset:0;z-index:28;display:flex;flex-direction:column;padding:62px 16px 24px;background:var(--cp-page);color:var(--cp-primary); }
-.run-history-page .run-history-status { position:absolute;top:0;left:0;right:0;pointer-events:none;height:62px; }
-.run-history-page-header { display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;min-height:44px;flex:none; }
+.run-history-row svg { width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+.run-history-page { position:absolute;inset:0;z-index:28;display:flex;flex-direction:column;padding:var(--conversation-header-top) 0 24px;background:var(--cp-page);color:var(--cp-primary); }
+.run-history-page-header { display:grid;grid-template-columns:var(--cp-control-visual) 1fr var(--cp-control-visual); }
 .run-history-page-header h2 { margin:0;text-align:center;font-size:17px;line-height:22px;font-weight:var(--weight-emphasis); }
-.run-history-page-header button { display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--cp-surface-raised);border:1px solid var(--cp-control-glass-stroke);color:var(--cp-primary); }
-.run-history-page .run-history-list { flex:0 1 auto;margin-top:20px;padding:0 20px;border-radius:16px;background:var(--cp-surface-raised); }
+.run-history-page .run-history-list { flex:0 1 auto;margin:20px var(--space-4) 0;padding:0 20px;border-radius:16px;background:var(--cp-surface-raised); }
 .run-history-page .run-history-row { padding-block:18px; }
 .conversation-menu button .run-history-disclosure {
   flex:none;

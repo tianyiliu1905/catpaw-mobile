@@ -6,6 +6,7 @@
   const variants=[['sheet','1 · 底部弹层'],['page','2 · 独立页面'],['panel','3 · 叠层面板']];
   let variant=variants.some(([id])=>id===params.get('run-history'))?params.get('run-history'):'sheet';
   let recordPage=null;
+  let dismissHistoryEditor=null;
   const bar=document.createElement('div');bar.className='run-history-variants';bar.setAttribute('role','group');bar.setAttribute('aria-label','运行记录交互方案');
   bar.innerHTML='<span>运行记录</span>'+variants.map(([id,label])=>`<button type="button" data-history-variant="${id}" aria-pressed="${id===variant}">${label}</button>`).join('');
   document.body.classList.add('has-run-history-variants');document.body.append(bar);
@@ -33,7 +34,6 @@
   measureObserver.observe(sheet);
   window.addEventListener('resize', updateSheetMeasure);
   const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const backIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
   function timestamp(run) {
     return `<time datetime="${escape(run.at)}">${escape(formatScheduledRunTime(run.at))}</time>`;
   }
@@ -59,7 +59,16 @@
       </button>`;
     }).join('') || '<p class="sheet-note">暂无运行记录</p>';
   }
-  function closePage(){if(!recordPage)return;recordPage.remove();recordPage=null;surface.inert=false;document.querySelector('#more-button').focus({preventScroll:true});}
+  function closePage() {
+    if (!recordPage) return;
+    window.CatpawScheduled.closeMenu();
+    recordPage.remove();
+    recordPage = null;
+    dismissHistoryEditor?.();
+    dismissHistoryEditor = null;
+    surface.inert = false;
+    document.querySelector('#more-button').focus({preventScroll:true});
+  }
   function selectRun(run) {
     closePage();
     if (!document.querySelector('#modal-layer').hidden) closeSheet();
@@ -67,6 +76,75 @@
     window.CatpawTaskConversation.selectRun(run.id);
   }
   function bindRows(container,items){container.querySelectorAll('[data-history-run]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();selectRun(items[Number(button.dataset.historyRun)]);}));}
+  function openRecordPage(items) {
+    const tasks = window.CatpawScheduled;
+    const taskId = window.CatpawTaskConversation.currentTaskId;
+    closeConversationMenu();
+    surface.inert = true;
+    const page = document.createElement('section');
+    recordPage = page;
+    page.className = 'run-history-page';
+    page.setAttribute('role','dialog');
+    page.setAttribute('aria-modal','true');
+    page.setAttribute('aria-labelledby','run-history-page-title');
+    page.innerHTML = `<header class="app-header run-history-page-header">
+      <button type="button" class="icon-button header-leading-control" aria-label="返回任务对话"><svg class="conversation-back-icon" aria-hidden="true"><use href="#schedule-back"/></svg></button>
+      <h2 id="run-history-page-title">运行记录</h2>
+      <div class="header-actions"><button type="button" class="icon-button run-history-more" aria-label="管理定时任务" aria-haspopup="menu" aria-expanded="false"><img alt="" src="assets/figma/more.svg"></button></div>
+    </header><div class="run-history-list">${rowMarkup(items)}</div>`;
+    const status = document.querySelector('.status-bar').cloneNode(true);
+    status.classList.add('run-history-status');
+    status.inert = true;
+    status.setAttribute('aria-hidden','true');
+    page.prepend(status);
+    app.append(page);
+    const back = page.querySelector('header button');
+    const more = page.querySelector('.run-history-more');
+    const list = page.querySelector('.run-history-list');
+    if (!tasks.hasTask(taskId)) more.parentElement.remove();
+    more.onclick = () => tasks.showHistoryMenu(taskId, more, page, {
+      onRun() {
+        const runs = window.CatpawTaskConversation.runs();
+        list.innerHTML = rowMarkup(runs);
+        bindRows(list, runs);
+        list.scrollTop = 0;
+      },
+      onToggle(task) {
+        window.toast(task.state === 'paused' ? '已暂停定时任务' : '已启用定时任务');
+      },
+      onEdit(startEdit) {
+        page.hidden = true;
+        dismissHistoryEditor = startEdit(() => {
+          dismissHistoryEditor = null;
+          if (!page.isConnected) return;
+          enterConversation();
+          page.hidden = false;
+          more.focus({preventScroll:true});
+        });
+      },
+      onDelete() {
+        closePage();
+        tasks.open();
+        window.toast('已删除定时任务');
+      }
+    });
+    back.onclick = closePage;
+    bindRows(list, items);
+    back.focus({preventScroll:true});
+    page.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closePage();
+      }
+      if (event.key === 'Tab') {
+        const buttons = page.querySelectorAll('button:not([hidden])');
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+  }
   function showRecords(){
     const items=window.CatpawTaskConversation.runs();
     if(variant==='sheet'){
@@ -79,17 +157,7 @@
       bindRows(document.querySelector('#sheet-content'),items);
       return;
     }
-    if(variant==='page'){
-      closeConversationMenu();surface.inert=true;
-      recordPage=document.createElement('section');recordPage.className='run-history-page';recordPage.setAttribute('role','dialog');recordPage.setAttribute('aria-modal','true');recordPage.setAttribute('aria-labelledby','run-history-page-title');
-      const status=document.querySelector('.status-bar').cloneNode(true);status.classList.add('run-history-status');status.inert=true;status.setAttribute('aria-hidden','true');
-      recordPage.innerHTML=`<header class="run-history-page-header"><button type="button" aria-label="返回任务对话">${backIcon}</button><h2 id="run-history-page-title">运行记录</h2><span></span></header><div class="run-history-list">${rowMarkup(items)}</div>`;
-      recordPage.prepend(status);app.append(recordPage);recordPage.querySelector('button').onclick=closePage;bindRows(recordPage,items);recordPage.querySelector('button').focus({preventScroll:true});
-      recordPage.addEventListener('keydown',event=>{
-        if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();closePage();}
-        if(event.key==='Tab'){const buttons=[...recordPage.querySelectorAll('button')],first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
-      });return;
-    }
+    if(variant==='page') openRecordPage(items);
   }
 
   function configureMenu(menu) {
@@ -191,8 +259,11 @@
     closePage();closeSheet();closeConversationMenu(false);variant=button.dataset.historyVariant;
     bar.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
     const url=new URL(location.href);url.searchParams.set('run-history',variant);window.history.replaceState(null,'',url);
-    if(!app.classList.contains('task-conversation')){
-      window.CatpawScheduled.open();document.querySelector('[data-schedule-tab=active]').click();document.querySelector('.scheduled-card').click();
+    if(!app.classList.contains('task-conversation') || app.classList.contains('scheduled-open')){
+      window.CatpawScheduled.open();
+      const card = document.querySelector('.scheduled-card');
+      if (!card) return;
+      card.click();
     }
     requestAnimationFrame(()=>requestAnimationFrame(openConversationMenu));
   });

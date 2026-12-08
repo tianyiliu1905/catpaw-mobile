@@ -522,6 +522,9 @@ window.CatpawTaskConversation={
   runs(){
     return (scheduledConversations.get(activeChat)?.runs || []).slice().reverse();
   },
+  get currentTaskId(){
+    return scheduledConversations.get(activeChat)?.task.id;
+  },
   get currentRunId(){
     return scheduledConversations.get(activeChat)?.selectedRunId;
   },
@@ -570,6 +573,7 @@ function openConversationMenu(){
   conversationMenu.setAttribute('role','menu');conversationMenu.setAttribute('aria-label','对话选项');
   conversationMenu.title='保持ios/安卓原生';
   conversationMenu.innerHTML=items.map(([action,label])=>`<button type="button" role="menuitem" data-chat-action="${action}" class="${action==='delete'?'delete':''}">${conversationMenuIcon(action)}<span>${label}</span></button>`).join('');
+  conversationMenu.querySelector('[data-chat-action="records"]')?.after(document.createElement('hr'));
   window.CatpawRunHistoryReview?.configureMenu(conversationMenu);
   host.append(conversationMenu);
   trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','true');

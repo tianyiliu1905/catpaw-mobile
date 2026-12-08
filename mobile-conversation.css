@@ -1,6 +1,9 @@
 /* Figma 5091:41664 and 5091:41928, adapted to the shared Catpaw tokens.
    Bottom navigation tabs are intentionally omitted. */
-.phone { --status-height:env(safe-area-inset-top,0px); }
+.phone {
+  --status-height:env(safe-area-inset-top,0px);
+  --conversation-header-top:calc(var(--status-height) + var(--space-3));
+}
 .status-bar { height:44px;padding:0; }
 .status-time-asset { position:absolute;left:33.45px;top:17.17px; }
 .status-right-asset { position:absolute;right:14.67px;top:17.33px; }
@@ -8,7 +11,7 @@
   display:flex;
   flex-direction:column;
   gap:var(--space-3);
-  padding-top:calc(var(--status-height) + var(--space-3));
+  padding-top:var(--conversation-header-top);
   padding-bottom:max(var(--space-5),env(safe-area-inset-bottom));
 }
 .app-header,.in-conversation .app-header {
@@ -29,7 +32,7 @@
   background:transparent;color:var(--ds-text-4);font-size:var(--type-meta);line-height:18px;
 }
 .header-actions { flex:none;display:flex;align-items:center;gap:0;height:var(--cp-control-visual);padding:0; }
-.app-header>#menu-button,.header-actions .icon-button {
+.app-header>.header-leading-control.icon-button,.header-actions .icon-button {
   background:var(--ds-background-2);border:1px solid var(--ds-border-2);
   border-radius:var(--radius-pill);box-shadow:var(--header-control-shadow);
 }
@@ -139,7 +142,7 @@
 #editor-done { color:var(--ds-primary-6); }
 .editor-layer textarea { flex:1;min-height:0;resize:none;border:0;padding:12px 8px;font-size:var(--type-body);line-height:24px;background:transparent;color:var(--ds-text-2); }
 @media(min-width:600px) { .phone { --status-height:44px; } }
-.in-conversation .header-actions { width:calc(2 * var(--cp-control-visual));padding:0; }
+.in-conversation .app-surface .header-actions { width:calc(2 * var(--cp-control-visual));padding:0; }
 .composer:focus-within { border-color:var(--composer-border); }
 /* Empty input has no send button: let Auto occupy the unused voice slot. */
 .composer.is-multiline:not(.has-message) .model-button,

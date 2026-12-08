@@ -71,7 +71,8 @@
     page.hidden=true;surface.inert=false;app.classList.remove('scheduled-open');
     window.CatpawTaskConversation.open(task,runsFor(task),()=>{
       surface.inert=true;page.hidden=false;app.classList.add('scheduled-open');app.classList.remove('task-conversation');
-      page.querySelector(`[data-scheduled-menu="${task.id}"]`)?.focus({preventScroll:true});
+      const target = page.querySelector(`[data-scheduled-menu="${task.id}"]`) || page.querySelector('[role=tab][aria-selected=true]');
+      target.focus({preventScroll:true});
     });
   }
   function render() {
@@ -113,19 +114,26 @@
     window.openSidebar();
     document.querySelector('[data-nav=scheduled]').focus({preventScroll:true});
   }
-  let editPage = null;
-  let editorReturnFocus = null;
-  function closeEditorPage() {
-    if (!editPage) return;
-    editPage.remove();editPage=null;page.inert=false;
-    if(editorReturnFocus?.isConnected)editorReturnFocus.focus({preventScroll:true});
-    else page.querySelector('#scheduled-create').focus({preventScroll:true});
-  }
-  function editor(task = null, isTemplate = false) {
+  function editor(task = null, isTemplate = false, onDone = null) {
     closeTaskMenu(false);
-    editorReturnFocus=isTemplate?page.querySelector(`[data-template="${task.id}"]`):task?page.querySelector(`[data-scheduled-menu="${task.id}"]`):page.querySelector('#scheduled-create');
+    const editorReturnFocus=isTemplate?page.querySelector(`[data-template="${task.id}"]`):task?page.querySelector(`[data-scheduled-menu="${task.id}"]`):page.querySelector('#scheduled-create');
+    const previousSurfaceInert = surface.inert;
+    const previousPageInert = page.inert;
+    const previouslyScheduled = app.classList.contains('scheduled-open');
+    surface.inert=true;
     page.inert=true;
-    editPage=document.createElement('section');editPage.className='scheduled-edit-page';
+    app.classList.add('scheduled-open');
+    const editPage=document.createElement('section');editPage.className='scheduled-edit-page';
+    function closeEditorPage() {
+      if (!editPage.isConnected) return;
+      editPage.remove();
+      surface.inert=previousSurfaceInert;
+      page.inert=previousPageInert;
+      app.classList.toggle('scheduled-open',previouslyScheduled);
+      if (onDone) onDone(task);
+      else if (editorReturnFocus?.isConnected) editorReturnFocus.focus({preventScroll:true});
+      else page.querySelector('#scheduled-create').focus({preventScroll:true});
+    }
     editPage.setAttribute('aria-labelledby','scheduled-edit-title');
     const picker=(name,label,options,value)=>{
       const choices=[...new Set([value,...options])];
@@ -165,23 +173,27 @@
       const record={id:task&&!isTemplate?task.id:`task-${Date.now()}`,title,description,repeat:values.get('repeat'),time:values.get('time'),project:values.get('project'),model:values.get('model'),skill:values.get('skill'),expert:values.get('expert'),state:task&&!isTemplate?task.state:'active'};
       if(task && !isTemplate) Object.assign(task,record);
       else tasks.push(record);
-      setTab(record.state);closeEditorPage();window.toast('已保存定时任务');
+      if (onDone) render();
+      else setTab(record.state);
+      closeEditorPage();window.toast('已保存定时任务');
     });
     editPage.querySelector('#task-edit-back').focus({preventScroll:true});
+    return closeEditorPage;
   }
   let taskMenu = null;
   let taskMenuTrigger = null;
+  const dismissTaskMenu = () => closeTaskMenu(false);
   function closeTaskMenu(restoreFocus = true) {
     if (!taskMenu) return;
+    taskMenu.parentElement?.removeEventListener('scroll', dismissTaskMenu, true);
     taskMenu.remove();taskMenu=null;
     taskMenuTrigger?.setAttribute('aria-expanded','false');
     if (restoreFocus && taskMenuTrigger?.isConnected) taskMenuTrigger.focus({preventScroll:true});
     taskMenuTrigger=null;
   }
-  function menu(id) {
+  function menu(id, trigger, host = page, historyActions = null) {
     const task=tasks.find(item=>item.id===id);
-    if(!task)return;
-    const trigger=page.querySelector(`[data-scheduled-menu="${id}"]`);
+    if(!task || !trigger?.isConnected || !host?.isConnected)return;
     if(taskMenuTrigger===trigger){closeTaskMenu();return;}
     closeTaskMenu(false);
     taskMenuTrigger=trigger;
@@ -191,32 +203,58 @@
     taskMenu.title='保持ios/安卓原生';
     taskMenu.setAttribute('aria-label',task.title+'的操作');
     const menuIcon=name=>`<img class="task-menu-asset" src="assets/figma/task-menu/${name}.svg" alt="">`;
-    taskMenu.innerHTML=`<button type="button" role="menuitem" data-task-action="conversation">${menuIcon('conversation')}<span>打开任务对话</span></button><button type="button" role="menuitem" data-task-action="run">${menuIcon('run')}<span>立即运行</span></button><button type="button" role="menuitem" data-task-action="toggle">${task.state==='active'?menuIcon('pause'):svg('task-resume')}<span>${task.state==='active'?'暂停':'启用'}</span></button><button type="button" role="menuitem" data-task-action="edit">${menuIcon('edit')}<span>编辑</span></button><button type="button" role="menuitem" class="delete" data-task-action="delete">${menuIcon('delete')}<span>删除</span></button>`;
-    page.append(taskMenu);
-    const rect=trigger.getBoundingClientRect(),host=page.getBoundingClientRect();
-    const scale=host.width/page.offsetWidth;
+    const actions = [
+      ['run', '立即运行', menuIcon('run')],
+      ['toggle', task.state === 'active' ? '暂停' : '启用', task.state === 'active' ? menuIcon('pause') : svg('task-resume')],
+      ['edit', '编辑', menuIcon('edit')],
+      ['delete', '删除', menuIcon('delete')]
+    ];
+    if (!historyActions) actions.unshift(['conversation', '打开任务对话', menuIcon('conversation')]);
+    taskMenu.innerHTML = actions.map(([action, label, icon]) =>
+      `<button type="button" role="menuitem" data-task-action="${action}"${action === 'delete' ? ' class="delete"' : ''}>${icon}<span>${label}</span></button>`
+    ).join('');
+    taskMenu.querySelector('[data-task-action="conversation"]')?.after(document.createElement('hr'));
+    host.append(taskMenu);
+    const rect=trigger.getBoundingClientRect(),bounds=host.getBoundingClientRect();
+    const scale=bounds.width/host.offsetWidth;
     const width=taskMenu.offsetWidth,height=taskMenu.offsetHeight;
-    const left=Math.max(16,Math.min(page.clientWidth-width-16,(rect.right-host.left)/scale-width));
-    let top=(rect.top-host.top)/scale;
-    top=Math.max(8,Math.min(top,page.clientHeight-height-12));
-    taskMenu.style.left=left+'px';taskMenu.style.top=top+'px';
+    const left=Math.max(16,Math.min(host.clientWidth-width-16,(rect.right-bounds.left)/scale-width));
+    const anchorTop = historyActions ? (rect.bottom - bounds.top) / scale + 4 : (rect.top - bounds.top) / scale;
+    const top = Math.max(8, Math.min(anchorTop, host.clientHeight-height-12));
+    taskMenu.style.left=(left+host.scrollLeft)+'px';taskMenu.style.top=(top+host.scrollTop)+'px';
     taskMenu.querySelector('button').focus({preventScroll:true});
+    host.addEventListener('scroll', dismissTaskMenu, true);
     taskMenu.addEventListener('click',event=>{
       event.stopPropagation();
       const button=event.target.closest('[data-task-action]');if(!button)return;
       const action=button.dataset.taskAction;
       closeTaskMenu(false);
       if(action==='conversation'){openTaskConversation(task);return;}
-      if(action==='edit'){editor(task);return;}
+      if(action==='edit'){
+        if (historyActions) {
+          const startEdit = (onDone = () => trigger.focus({preventScroll:true})) => editor(task, false, onDone);
+          if (historyActions.onEdit) historyActions.onEdit(startEdit);
+          else startEdit();
+        } else editor(task);
+        return;
+      }
       if(action==='run'){
         const runs=runsFor(task),[summary,items]=executionResult(task,runs.length);
         const run={id:task.id+'-manual-'+Date.now(),at:new Date().toISOString(),prompt:task.description,summary,items,manual:true};
         runs.push(run);
-        window.toast('已模拟运行，可在运行记录中查看');trigger.focus({preventScroll:true});return;
+        window.toast('已模拟运行，可在运行记录中查看');
+        trigger.focus({preventScroll:true});
+        historyActions?.onRun?.(task, run);
+        return;
       }
       if(action==='toggle')task.state=task.state==='active'?'paused':'active';
       if(action==='delete')tasks=tasks.filter(item=>item.id!==id);
-      render();page.querySelector(`[data-schedule-tab="${selectedTab}"]`).focus({preventScroll:true});
+      render();
+      if (historyActions) {
+        trigger.focus({preventScroll:true});
+        if (action==='toggle') historyActions.onToggle?.(task);
+        if (action==='delete') historyActions.onDelete?.(task);
+      } else page.querySelector(`[data-schedule-tab="${selectedTab}"]`).focus({preventScroll:true});
     });
     taskMenu.addEventListener('keydown',event=>{
       const buttons=[...taskMenu.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);
@@ -230,14 +268,13 @@
   document.addEventListener('pointerdown',event=>{
     if(taskMenu&&!taskMenu.contains(event.target)&&!taskMenuTrigger?.contains(event.target))closeTaskMenu(false);
   },true);
-  page.querySelector('#scheduled-list').addEventListener('scroll',()=>closeTaskMenu(false),{passive:true});
-  window.addEventListener('resize',()=>closeTaskMenu(false));
+  window.addEventListener('resize',dismissTaskMenu);
   page.querySelector('#scheduled-back').addEventListener('click',back);
   page.querySelector('#scheduled-create').addEventListener('click',()=>editor());
   page.addEventListener('click', event => {
     const tab=event.target.closest('[data-schedule-tab]');if(tab)setTab(tab.dataset.scheduleTab);
     const template=event.target.closest('[data-template]');if(template){editor(templates.find(item=>item.id===template.dataset.template),true);return;}
-    const more=event.target.closest('[data-scheduled-menu]');if(more){menu(more.dataset.scheduledMenu);return;}
+    const more=event.target.closest('[data-scheduled-menu]');if(more){menu(more.dataset.scheduledMenu,more);return;}
     const card=event.target.closest('.scheduled-card');
     if(card&&!event.target.closest('button')){const id=card.querySelector('[data-scheduled-menu]').dataset.scheduledMenu;const task=tasks.find(item=>item.id===id);openTaskConversation(task);}
   });
@@ -253,7 +290,12 @@
   document.addEventListener('keydown', event=>{
     if(event.key==='Escape'&&!page.hidden&&document.querySelector('#modal-layer').hidden)back();
   });
-  window.CatpawScheduled={open,back};
+  window.CatpawScheduled={
+    open, back,
+    hasTask: id => tasks.some(task => task.id === id),
+    showHistoryMenu: (id, trigger, host, actions = {}) => menu(id, trigger, host, actions),
+    closeMenu: dismissTaskMenu
+  };
   if (document.body.dataset.page === 'design-demo' || new URLSearchParams(location.search).get('task') === 'scheduled') {
     const brief = tasks.find(task => task.id === 'ai-brief');
     window.CatpawTaskConversation.addToHistory(brief, runsFor(brief), open);

@@ -11,10 +11,10 @@
   const steps=[
     ['定时任务列表','点击任务卡片进入该任务的对话页，不再直接进入编辑页面。'],
     ['进入任务对话','默认显示最近一次运行的指令和回复。点击右上角三点菜单中的“运行记录”，可以查看其他运行。','20261208-single-turn'],
-    ['三点菜单','点击卡片右上角三点按钮，展开包含“编辑”的原生操作菜单。','20261208-task-icons19'],
+    ['三点菜单','点击卡片右上角三点按钮，展开包含“编辑”的原生操作菜单。'],
     ['编辑定时任务','在三点菜单中点击“编辑”，进入编辑页；保存后更新任务，取消或返回不保存本次修改。']
   ];
-  const frames=steps.map(([title,description,imageVersion = '20261208-menu-order'],index)=>{
+  const frames=steps.map(([title,description,imageVersion = '20261208-task-header-alignment'],index)=>{
     const figure=document.createElement('figure');figure.className='review-step';
     const step = index + 1;
     figure.innerHTML = `
