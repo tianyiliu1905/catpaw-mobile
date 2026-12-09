@@ -260,10 +260,7 @@
     bar.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
     const url=new URL(location.href);url.searchParams.set('run-history',variant);window.history.replaceState(null,'',url);
     if(!app.classList.contains('task-conversation') || app.classList.contains('scheduled-open')){
-      window.CatpawScheduled.open();
-      const card = document.querySelector('.scheduled-card');
-      if (!card) return;
-      card.click();
+      if (!window.CatpawScheduled.openConversationPreview()) return;
     }
     requestAnimationFrame(()=>requestAnimationFrame(openConversationMenu));
   });

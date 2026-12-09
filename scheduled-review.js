@@ -7,27 +7,27 @@
   const toolbar=document.createElement('div');toolbar.className='review-toolbar';
   toolbar.innerHTML='<div class="review-task-heading"><a class="task-back" href="interaction-requirements.html">‹ 任务列表</a><span class="review-product">定时任务入口调整</span></div><div class="review-tabs" role="tablist" aria-label="预览方式"><button type="button" role="tab" id="scheduled-review-interactive" aria-controls="app" aria-selected="false" tabindex="-1">交互演示</button><button type="button" role="tab" id="scheduled-review-design" aria-controls="scheduled-review-gallery" aria-selected="true">设计稿</button></div>';
   const gallery=document.createElement('section');gallery.className='review-gallery scheduled-review-gallery';gallery.id='scheduled-review-gallery';gallery.setAttribute('role','tabpanel');gallery.setAttribute('aria-labelledby','scheduled-review-design');
-  gallery.innerHTML='<header class="review-heading"><h1>定时任务入口调整</h1></header><div class="scheduled-review-summary"><section><h2>改前</h2><p>点击定时任务卡片，直接进入编辑页面。</p></section><section><h2>改后</h2><p>点击卡片进入任务对话，在右上角三点菜单中编辑任务。</p></section><section><h2>运行记录</h2><p>每次运行各有一轮对话，可从“运行记录”查看。</p></section></div><div class="review-steps"></div>';
-  const steps=[
-    ['定时任务列表','点击任务卡片进入该任务的对话页，不再直接进入编辑页面。'],
-    ['进入任务对话','默认显示最近一次运行的指令和回复。点击右上角三点菜单中的“运行记录”，可以查看其他运行。','20261208-single-turn'],
-    ['三点菜单','点击卡片右上角三点按钮，展开包含“编辑”的原生操作菜单。','20261208-run-now-icon'],
-    ['编辑定时任务','在三点菜单中点击“编辑”，进入编辑页；保存后更新任务，取消或返回不保存本次修改。']
+  gallery.innerHTML='<header class="review-heading"><h1>定时任务入口调整</h1></header><div class="scheduled-review-summary"><section><h2>改前</h2><p>点击任务卡片进入任务对话，编辑入口在三点菜单中。</p></section><section><h2>改后</h2><p>点击卡片直接编辑任务。要查看最近一次运行，可在卡片的三点菜单中选择“打开任务对话”。</p></section><section><h2>运行记录</h2><p>在任务对话右上角的菜单中选择“运行记录”，可查看其他运行的指令和回复。</p></section></div><div class="review-steps"></div>';
+  const steps = [
+    { title: '定时任务列表', description: '点击要修改的任务卡片。', capture: 1 },
+    { title: '编辑定时任务', description: '修改任务内容或执行时间，点击“保存”更新任务。点击“取消”或返回可放弃修改。', capture: 4 },
+    { title: '三点菜单', description: '在任务列表中，点击卡片右上角的三点按钮，选择“打开任务对话”。', capture: 3, imageVersion: '20261208-run-now-icon' },
+    { title: '进入任务对话', description: '默认显示最近一次运行的指令和回复。通过右上角菜单中的“运行记录”可查看其他运行。', capture: 2, imageVersion: '20261208-single-turn' }
   ];
-  const frames=steps.map(([title,description,imageVersion = '20261208-task-header-alignment'],index)=>{
+  const frames=steps.map(({title, description, capture, imageVersion = '20261208-task-header-alignment'},index)=>{
     const figure=document.createElement('figure');figure.className='review-step';
     const step = index + 1;
     figure.innerHTML = `
       <button type="button" class="review-step-image" aria-label="查看步骤 ${step}：${title}">
-        <img src="assets/design-review-scheduled/step-${step}.png?v=${imageVersion}" alt="${title}：${description}">
+        <img src="assets/design-review-scheduled/step-${capture}.png?v=${imageVersion}" alt="${title}：${description}">
       </button>
       <figcaption><div class="review-step-label"><span>${String(step).padStart(2,'0')} · ${title}</span></div><p>${description}</p></figcaption>`;
-    if(index===2){const note=document.createElement('span');note.className='review-native-note';note.textContent='注：菜单组件保持ios/安卓原生。';figure.querySelector('figcaption>p').append(note);}
+    if(capture===3){const note=document.createElement('span');note.className='review-native-note';note.textContent='注：菜单组件保持ios/安卓原生。';figure.querySelector('figcaption>p').append(note);}
     figure.querySelector('button').addEventListener('click',()=>openImage(index));gallery.querySelector('.review-steps').append(figure);return figure;
   });
   document.body.prepend(toolbar);document.body.append(gallery);
   function openImage(index){
-    const box=document.createElement('div');box.className='review-lightbox';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',steps[index][0]);
+    const box=document.createElement('div');box.className='review-lightbox';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',steps[index].title);
     const image=frames[index].querySelector('img').cloneNode();
     const close=document.createElement('button');close.type='button';close.textContent='关闭';
     const originalInert=phone.inert;

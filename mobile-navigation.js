@@ -89,7 +89,7 @@
       return;
     }
     const rows = tasks.filter(task => task.state === selectedTab);
-    list.innerHTML = rows.length ? rows.map(task => `<article class="scheduled-card" tabindex="0" aria-label="查看任务对话：${escape(task.title)}"><div class="scheduled-card-heading"><h2>${escape(task.title)}</h2><button type="button" class="scheduled-more" data-scheduled-menu="${task.id}" aria-label="管理任务：${escape(task.title)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg></button></div><p class="scheduled-description">${escape(task.description)}</p><div class="scheduled-metadata"><span>${svg('sidebar-clock')}${escape(task.repeat)} ${escape(task.time)}</span><span>${svg('schedule-folder')}${escape(task.project)}</span></div></article>`).join('') : `<p class="scheduled-empty">${selectedTab==='active'?'暂无启用中的定时任务':'暂无已暂停的定时任务'}</p>`;
+    list.innerHTML = rows.length ? rows.map(task => `<article class="scheduled-card" data-edit-task="${task.id}" tabindex="0" aria-label="编辑任务：${escape(task.title)}"><div class="scheduled-card-heading"><h2>${escape(task.title)}</h2><button type="button" class="scheduled-more" data-scheduled-menu="${task.id}" aria-label="管理任务：${escape(task.title)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg></button></div><p class="scheduled-description">${escape(task.description)}</p><div class="scheduled-metadata"><span>${svg('sidebar-clock')}${escape(task.repeat)} ${escape(task.time)}</span><span>${svg('schedule-folder')}${escape(task.project)}</span></div></article>`).join('') : `<p class="scheduled-empty">${selectedTab==='active'?'暂无启用中的定时任务':'暂无已暂停的定时任务'}</p>`;
   }
   function setTab(tab, focus = false) {
     closeTaskMenu(false);
@@ -114,9 +114,8 @@
     window.openSidebar();
     document.querySelector('[data-nav=scheduled]').focus({preventScroll:true});
   }
-  function editor(task = null, isTemplate = false, onDone = null) {
+  function editor(task = null, { isTemplate = false, onDone, returnTo = '#scheduled-create' } = {}) {
     closeTaskMenu(false);
-    const editorReturnFocus=isTemplate?page.querySelector(`[data-template="${task.id}"]`):task?page.querySelector(`[data-scheduled-menu="${task.id}"]`):page.querySelector('#scheduled-create');
     const previousSurfaceInert = surface.inert;
     const previousPageInert = page.inert;
     const previouslyScheduled = app.classList.contains('scheduled-open');
@@ -131,8 +130,10 @@
       page.inert=previousPageInert;
       app.classList.toggle('scheduled-open',previouslyScheduled);
       if (onDone) onDone(task);
-      else if (editorReturnFocus?.isConnected) editorReturnFocus.focus({preventScroll:true});
-      else page.querySelector('#scheduled-create').focus({preventScroll:true});
+      else {
+        const trigger = page.querySelector(returnTo) || page.querySelector('#scheduled-create');
+        trigger.focus({preventScroll:true});
+      }
     }
     editPage.setAttribute('aria-labelledby','scheduled-edit-title');
     const picker=(name,label,options,value)=>{
@@ -232,10 +233,10 @@
       if(action==='conversation'){openTaskConversation(task);return;}
       if(action==='edit'){
         if (historyActions) {
-          const startEdit = (onDone = () => trigger.focus({preventScroll:true})) => editor(task, false, onDone);
+          const startEdit = (onDone = () => trigger.focus({preventScroll:true})) => editor(task, {onDone});
           if (historyActions.onEdit) historyActions.onEdit(startEdit);
           else startEdit();
-        } else editor(task);
+        } else editor(task, {returnTo: `[data-scheduled-menu="${id}"]`});
         return;
       }
       if(action==='run'){
@@ -273,10 +274,13 @@
   page.querySelector('#scheduled-create').addEventListener('click',()=>editor());
   page.addEventListener('click', event => {
     const tab=event.target.closest('[data-schedule-tab]');if(tab)setTab(tab.dataset.scheduleTab);
-    const template=event.target.closest('[data-template]');if(template){editor(templates.find(item=>item.id===template.dataset.template),true);return;}
+    const template=event.target.closest('[data-template]');if(template){editor(templates.find(item=>item.id===template.dataset.template),{isTemplate: true, returnTo: `[data-template="${template.dataset.template}"]`});return;}
     const more=event.target.closest('[data-scheduled-menu]');if(more){menu(more.dataset.scheduledMenu,more);return;}
-    const card=event.target.closest('.scheduled-card');
-    if(card&&!event.target.closest('button')){const id=card.querySelector('[data-scheduled-menu]').dataset.scheduledMenu;const task=tasks.find(item=>item.id===id);openTaskConversation(task);}
+    const card = event.target.closest('[data-edit-task]');
+    if (card) {
+      const task = tasks.find(item => item.id === card.dataset.editTask);
+      editor(task, {returnTo: `[data-edit-task="${task.id}"]`});
+    }
   });
   page.querySelector('#scheduled-list').addEventListener('keydown',event=>{
     if(event.target.matches('.scheduled-card')&&['Enter',' '].includes(event.key)){event.preventDefault();event.target.click();}
@@ -292,6 +296,15 @@
   });
   window.CatpawScheduled={
     open, back,
+    openConversationPreview() {
+      app.querySelector('.scheduled-edit-page #task-edit-back')?.click();
+      open();
+      const task = tasks.find(item => item.state === 'active') || tasks[0];
+      if (!task) return false;
+      if (task.state !== selectedTab) setTab(task.state);
+      openTaskConversation(task);
+      return true;
+    },
     hasTask: id => tasks.some(task => task.id === id),
     showHistoryMenu: (id, trigger, host, actions = {}) => menu(id, trigger, host, actions),
     closeMenu: dismissTaskMenu
