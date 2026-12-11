@@ -131,7 +131,6 @@
     <label class="expert-market-search">${icon('sidebar-search')}<input type="search" placeholder="搜索专家" aria-label="搜索专家" autocomplete="off" enterkeyhint="search"></label>
     <div class="expert-market-results" id="expert-market-results" role="tabpanel">
       <div class="expert-featured-section">
-        <div class="expert-featured-heading"><img src="${asset}featured-wheat.svg" alt=""><span>精选专家</span><img src="${asset}featured-wheat.svg" alt=""></div>
         <div class="expert-featured" aria-label="精选专家"></div>
       </div>
       <div class="expert-filter-bar">
@@ -191,7 +190,8 @@
 
   function artwork(item) {
     if (!item.art) return mobileExpertAvatar(item.name, true);
-    return `<span class="expert-art" aria-hidden="true"><img src="${asset}${item.art}" alt="">${item.logoLabel ? `<small>${item.logoLabel}</small>` : ''}</span>`;
+    const isLogo = item.art.endsWith('.svg') && !item.logoLabel;
+    return `<span class="expert-art${isLogo ? ' expert-logo' : ''}" aria-hidden="true"><img src="${asset}${item.art}" alt="">${item.logoLabel ? `<small>${item.logoLabel}</small>` : ''}</span>`;
   }
   function tags(item) {
     return `<div class="expert-market-tags">${item.tags.map(tag => `<span>${tag}</span>`).join('')}</div>`;
@@ -269,7 +269,7 @@
 
   carousel.innerHTML = featured.map(item => `<article class="expert-feature-card" data-open-detail="${escapeChatText(item.name)}">
     <div class="expert-feature-profile">${artwork(item)}<div class="expert-feature-copy">
-      <div class="expert-feature-title"><h2>${item.name}</h2><span>精选</span></div>
+      <div class="expert-feature-title"><h2>${item.name}</h2><span><img src="${asset}featured-wheat.svg" alt="" aria-hidden="true">精选专家<img src="${asset}featured-wheat.svg" alt="" aria-hidden="true"></span></div>
       <p>${item.description}</p>${tags(item)}</div></div>
     <div class="expert-feature-footer"><img src="${asset}featured-chat.svg" alt=""><q>${item.prompt}</q>${useButton(item, '立即使用')}</div></article>`).join('');
   filters.innerHTML = categories.map(name => `<button type="button" data-category="${name}">${name}</button>`).join('');
