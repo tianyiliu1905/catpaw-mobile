@@ -40,7 +40,7 @@ window.CatpawDesignCatalog = {
     "light": {
       "sidebar": "#f5f5f7",
       "conversation": "#ffffff",
-      "page": "#f5f5f7",
+      "page": "#fcfcfc",
       "surfaceRaised": "#ffffff",
       "surfaceSunken": "#f8f8fa",
       "sheet": "#ffffff",

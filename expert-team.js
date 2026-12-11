@@ -175,17 +175,26 @@
   }
 
   function processedHistory(round) {
+    const done = round.phase === 'done';
+    const working = round.phase === 'working';
     const expert = chosen(round);
-    const workLabel = expert ? (round.id ? expert.name + '已完成复核' : '已招募' + expert.name) : '主对话已完成分析';
+    const workLabel = expert
+      ? (round.id ? expert.name + (done ? '已完成复核' : '复核中') : '已招募' + expert.name)
+      : (done ? '主对话已完成分析' : '主对话分析中');
     const workIcon = expert ? expertIcon : icon('clock');
     const row = (action, glyph, label) => `<button class="team-log-link" type="button" data-team-action="${action}" aria-haspopup="dialog">${glyph}<span>${label}</span>${arrow}</button>`;
     const intro = round.id ? '我会按竞争强度、客群需求和铺位成本整理实地核验清单。' : '先检索三里屯的实际点位，再按休闲娱乐与生活方式业态评估周边竞争和到访客群。';
+    const label = working ? '分析中' : '整理中';
+    const summary = done
+      ? `<summary>${round.id ? '已处理' : '已处理 35m 24s'}${arrow}</summary>`
+      : `<summary class="team-global-status${round.paused ? '' : ' is-running'}" aria-label="${label}，展开工具调用"><span class="team-status-paw" aria-hidden="true"></span><strong>${label}</strong>${arrow}</summary>`;
+    const showWork = !working || Boolean(round.id);
     return `<details class="team-processed">
-      <summary>${round.id ? '已处理' : '已处理 35m 24s'}${arrow}</summary>
+      ${summary}
       <div class="team-log"><p>${intro}</p>
         ${round.id ? '' : row('location',icon('globe'),'已定位北京三里屯太古里')}
-        ${row('work',workIcon,workLabel)}
-        ${round.id ? '' : `<p>已提取选址报告正文，并核对评分卡、竞争分布与客群画像。</p>${row('report',icon('file'),'已生成选址评估报告')}`}
+        ${showWork ? row('work',workIcon,workLabel) : ''}
+        ${done && !round.id ? `<p>已提取选址报告正文，并核对评分卡、竞争分布与客群画像。</p>${row('report',icon('file'),'已生成选址评估报告')}` : ''}
       </div>
     </details>`;
   }
@@ -230,8 +239,7 @@
         </button>`;
     }
     const done = round.phase === 'done';
-    const label = round.phase === 'working' ? '分析中' : '整理中';
-    const status = done ? processedHistory(round) : `<button class="team-global-status${round.paused ? '' : ' is-running'}" type="button" data-team-action="work" aria-haspopup="dialog" aria-label="${label}，查看执行进度"><span class="team-status-paw" aria-hidden="true"></span><strong>${label}</strong>${arrow}</button>`;
+    const status = processedHistory(round);
     if (round.phase === 'working') return status + `<p class="team-progress-text" role="status">${steps(round)[round.step]}…</p>`;
     return status + assessmentSummary(round) + (done ? replyFooter(round) : '');
   }
@@ -251,8 +259,10 @@
     const nearEnd = transcript.scrollTop + transcript.clientHeight >= transcript.scrollHeight - 36;
     if (original) {
       const reply = original.querySelector('.team-reply');
+      const wasOpen = reply.querySelector('.team-processed')?.open;
       const focusAction = reply.contains(document.activeElement) && document.activeElement.dataset.teamAction;
       reply.innerHTML = turnContent(round);
+      if (wasOpen) { const details = reply.querySelector('.team-processed'); if (details) details.open = true; }
       if (focusAction) {
         const nextFocus = reply.querySelector('details:not([open]) > summary') || reply.querySelector(`[data-team-action="${focusAction}"]`);
         nextFocus?.focus({preventScroll:true});
@@ -369,7 +379,7 @@
     if (round.phase !== 'choose') return;
     closeSheet();
     start(round,choice);
-    lastFocus = $('#conversation').querySelector(`[data-team-round="${round.id}"] [data-team-action="work"]`);
+    lastFocus = $('#conversation').querySelector(`[data-team-round="${round.id}"] .team-processed > summary`);
   }
   function present() {
     const page = pages.at(-1);

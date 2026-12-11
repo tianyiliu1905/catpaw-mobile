@@ -86,15 +86,15 @@
   function tags(item) {
     return `<div class="expert-market-tags">${item.tags.map(tag => `<span>${tag}</span>`).join('')}</div>`;
   }
-  function useButton(item, highlight = false) {
-    return `<button type="button" class="expert-use" data-use="${escapeChatText(item.name)}" aria-label="立即使用${escapeChatText(item.name)}">${highlight ? '<span aria-hidden="true">✦</span>' : ''}立即使用</button>`;
+  function useButton(item) {
+    return `<button type="button" class="expert-use" data-use="${escapeChatText(item.name)}" aria-label="立即使用${escapeChatText(item.name)}">立即使用</button>`;
   }
   const flame = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 1c4 1 7 4.6 7 8.4a5 5 0 0 1-5 5.1 3.6 3.6 0 0 0 .1-4.9c-.1 1.5-.8 2.3-1.8 2.5a4.6 4.6 0 0 0-.7-4.6c0 1.4-.6 2.6-1.6 3.6C1.7 6.9 8.5 5.8 6 1Z"/></svg>';
   carousel.innerHTML = featured.map(item => `<article class="expert-feature-card">
     <div class="expert-feature-profile">${artwork(item)}<div class="expert-feature-copy">
       <div class="expert-feature-title"><h2>${item.name}</h2><span>${flame}精选</span></div>
       <p>${item.description}</p>${tags(item)}</div></div>
-    <div class="expert-feature-footer"><img src="${asset}featured-chat.svg" alt=""><q>${item.prompt}</q>${useButton(item,true)}</div></article>`).join('');
+    <div class="expert-feature-footer"><img src="${asset}featured-chat.svg" alt=""><q>${item.prompt}</q>${useButton(item)}</div></article>`).join('');
   filters.innerHTML = categories.map(name => `<button type="button" data-category="${name}">${name}</button>`).join('');
 
   function render() {
@@ -123,7 +123,7 @@
       return [item.name,item.description,...item.tags].some(text => text.toLocaleLowerCase().includes(needle));
     });
     list.innerHTML = entries.map(item => `<li class="expert-market-row">
-      ${artwork(item)}<div class="expert-list-copy"><h2>${escapeChatText(item.name)}</h2>
+      ${artwork(item)}<div class="expert-list-copy"><div class="expert-list-title"><h2>${escapeChatText(item.name)}</h2>${item.type === 'team' ? '<span class="expert-team-badge">专家团</span>' : ''}</div>
       <p>${escapeChatText(item.description)}</p>${tags(item)}</div>${useButton(item)}</li>`).join('');
     end.textContent = entries.length ? '已加载全部' + (type === 'team' ? '专家团' : '专家') : '未找到相关' + (type === 'team' ? '专家团' : '专家');
     results.scrollTop = 0;

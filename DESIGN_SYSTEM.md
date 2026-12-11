@@ -4,6 +4,8 @@
 
 Regular text and the seven primary sidebar entries from **新任务** through **NoCode** use **400**. Headings, buttons, selected tabs, and Markdown strong text use **450** for emphasis. The token generator applies these demo weights from `demoWeightPolicy`. Installed fonts may approximate intermediate weights.
 
+The light `page` role is **`#FCFCFC`** rather than the iOS `#F5F5F7` baseline, as requested for the whole demo surface. Every full-page surface reads `--cp-page`, so the sidebar, scheduled tasks, expert market, and run history all share this value. `surfaceRaised` stays `#FFFFFF`; surfaces that separate from the page now rely on their border or shadow rather than a value step.
+
 
 ## Source and baseline
 
@@ -42,7 +44,8 @@ Alpha values are retained as alpha colors. Do not flatten them into a gray hex v
 | Native role | Light | Dark |
 | --- | --- | --- |
 | `sidebar` | `#F5F5F7` | `#0F0F0F` |
-| `page`, `conversation` | `#F5F5F7`, `#FFFFFF` | `#21201E`, `#181818` |
+| `page` | `#FCFCFC` | `#21201E` |
+| `conversation` | `#FFFFFF` | `#181818` |
 | `surfaceRaised` | `#FFFFFF` | `#2A2928` |
 | `surfaceSunken` | `#F8F8FA` | `#262624` |
 | `sheet` | `#FFFFFF` | `#1F1F1F` |
