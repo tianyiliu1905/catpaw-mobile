@@ -19,6 +19,8 @@ const mobileExperts = [
 ];
 let currentExpert = '';
   function mobileExpertAvatar(name, rounded = false) {
+    const marketArt = window.CatpawExpertMarket?.avatar(name);
+    if (marketArt) return marketArt;
     const palette = mobileExperts.find(expert => expert.name === name)?.palette || 'data';
     return `<svg class="expert-avatar${rounded ? ' expert-avatar-rounded' : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${rounded ? `<rect width="24" height="24" rx="6" fill="var(--expert-${palette}-background)"/>` : `<circle cx="12" cy="12" r="12" fill="var(--expert-${palette}-background)"/>`}<path d="M4.2 24V12.3c0-3.4 1-6.5 2.8-8.9l2 3.4a8.5 8.5 0 0 1 6.4-.5l1.3-2.9c2 2.8 3.3 5.6 3.3 8.9 0 3.2-1.2 5.3-3.2 6.1-.5.2-.6.5-.6 1V24Z" fill="var(--expert-${palette}-face)"/><circle cx="10.6" cy="11.7" r="1" fill="var(--expert-${palette}-accent)"/><circle cx="15.8" cy="11.4" r="1" fill="var(--expert-${palette}-accent)"/></svg>`;
   }
@@ -27,7 +29,9 @@ function pickerSheetHeader(title, fromAdd = false) {
   return `<div class="picker-sheet-heading">${back}<h2 class="sheet-title" id="sheet-title">${title}</h2><span aria-hidden="true"></span></div>`;
 }
 function openExperts({ fromAdd = false } = {}) {
-  showSheet(`${pickerSheetHeader('我的专家', fromAdd)}<div class="mobile-expert-list" role="group" aria-label="选择专家">${mobileExperts.map(expert => `<button type="button" class="mobile-expert-row" data-expert="${expert.name}" aria-pressed="${expert.name === currentExpert}">${mobileExpertAvatar(expert.name,true)}<span class="mobile-expert-copy"><strong>${expert.name}</strong><small>${expert.description}</small></span><span class="mobile-expert-state">${expert.name===currentExpert?'已选':''}</span></button>`).join('')}</div>`, 'experts-sheet');
+  const selected = window.CatpawExpertMarket?.find(currentExpert);
+  const choices = selected && !mobileExperts.some(expert => expert.name === selected.name) ? [selected, ...mobileExperts] : mobileExperts;
+  showSheet(`${pickerSheetHeader('我的专家', fromAdd)}<div class="mobile-expert-list" role="group" aria-label="选择专家">${choices.map(expert => `<button type="button" class="mobile-expert-row" data-expert="${escapeChatText(expert.name)}" aria-pressed="${expert.name === currentExpert}">${mobileExpertAvatar(expert.name,true)}<span class="mobile-expert-copy"><strong>${escapeChatText(expert.name)}</strong><small>${escapeChatText(expert.description)}</small></span><span class="mobile-expert-state">${expert.name===currentExpert?'已选':''}</span></button>`).join('')}</div>`, 'experts-sheet');
 }
 let currentSkill = '';
 let model = 'Auto';
@@ -58,25 +62,27 @@ function showSheet(html, type = '') {
   layer.classList.remove('closing');
   layer.hidden = false;
   sheet.className = `sheet ${type}`;
+  const hasReviewControls = type.startsWith('team-sheet') && document.body.classList.contains('team-review-page');
+  sheet.setAttribute('aria-modal', String(!hasReviewControls));
   if (!type.split(' ').includes('knowledge-sheet')) $('#knowledge-trigger').setAttribute('aria-expanded', 'false');
   $('#sheet-handle').hidden = ['knowledge-sheet','skills-sheet','experts-sheet','commands-sheet','add-sheet'].includes(type.split(' ')[0]);
   content.innerHTML = html;
   $('#app-surface').inert = true;
-  const scheduledPage = $('#scheduled-page');
-  if (scheduledPage && !scheduledPage.hidden) scheduledPage.inert = true;
+  document.querySelectorAll('#scheduled-page:not([hidden]), .expert-market-page:not([hidden])').forEach(page => page.inert = true);
   // Focusing the entering sheet must not scroll the phone underneath it.
   sheet.focus({ preventScroll: true });
 }
 function closeSheet() {
-  if (layer.hidden) return;
+  if (layer.hidden || layer.classList.contains('closing')) return;
+  if (sheet.classList.contains('team-sheet')) window.CatpawExpertTeam?.dismissSheet();
   layer.classList.add('closing');
-  $('#app-surface').inert = $('#app').classList.contains('scheduled-open');
-  if ($('#scheduled-page')) $('#scheduled-page').inert = false;
+  $('#app-surface').inert = $('#app').matches('.scheduled-open, .expert-market-open');
+  document.querySelectorAll('#scheduled-page, .expert-market-page').forEach(page => page.inert = false);
   closeTimer = setTimeout(() => {
     layer.hidden = true;
     layer.classList.remove('closing');
-    $('#app-surface').inert = $('#app').classList.contains('scheduled-open');
-    if ($('#scheduled-page')) $('#scheduled-page').inert = false;
+    $('#app-surface').inert = $('#app').matches('.scheduled-open, .expert-market-open');
+    document.querySelectorAll('#scheduled-page, .expert-market-page').forEach(page => page.inert = false);
     if (sheet.contains(document.activeElement) || document.activeElement === document.body) lastFocus?.focus({ preventScroll: true });
   }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
 }
@@ -106,7 +112,7 @@ function fillPrompt(text) {
 }
 function syncExpertTag() {
   $('#expert-context').hidden=!currentExpert;
-  $('#expert-trigger').innerHTML=currentExpert?`${mobileExpertAvatar(currentExpert)}<span>${currentExpert}</span>`:'';
+  $('#expert-trigger').innerHTML=currentExpert?`${mobileExpertAvatar(currentExpert)}<span>${escapeChatText(currentExpert)}</span>`:'';
   $('#composer-contexts').hidden=!currentExpert && !$('#message').knowledgeEnabled && $('#selected-skill').hidden;
 }
 function updateInput() {
@@ -147,8 +153,9 @@ document.addEventListener('keydown', event => {
   }
   if (layer.hidden) return;
   if (event.key === 'Escape') closeSheet();
+  if (sheet.getAttribute('aria-modal') === 'false') return;
   if (event.key === 'Tab') {
-    const items = [...sheet.querySelectorAll('button,input,textarea')].filter(el => !el.hidden);
+    const items = [...sheet.querySelectorAll('button:not(:disabled),input,textarea,a[href],summary')].filter(el => el.getClientRects().length);
     const first = items[0], last = items.at(-1);
     if (event.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {event.preventDefault();last?.focus({ preventScroll: true });}
     else if (!event.shiftKey && document.activeElement === last) {event.preventDefault();first?.focus({ preventScroll: true });}
@@ -222,6 +229,14 @@ $('#chat-form').addEventListener('submit',event=>{
     const references = document.createElement('div');references.className='message-knowledge';
     references.textContent='知识库：'+knowledge.join('、');user.append(references);
   }
+  if (window.CatpawExpertTeam?.send(activeChat, user)) {
+    window.CatpawKnowledge?.clear();
+    $('#message').value='';
+    $('#attachment-preview').hidden=true;
+    document.querySelectorAll('input[type=file]').forEach(input=>input.value='');
+    updateInput();
+    return;
+  }
   $('#conversation').append(user);
   const reply=document.createElement('div');reply.className='message assistant';
   reply.innerHTML = answerMarkup(text);
@@ -261,6 +276,11 @@ fitPhonePreview();
 
 
 function answerMarkup(prompt = '') {
+  const expert = window.CatpawExpertMarket?.find(currentExpert);
+  if (expert) {
+    const question = expert.question || '请提供这项任务的背景、已有资料，以及你期望的结果。';
+    return `<article class="answer-body"><p><strong>${escapeChatText(expert.name)}</strong></p><p>${escapeChatText(question)}</p></article>${replyActions()}`;
+  }
   if (/登录|表单/.test(prompt)) return `<article class="answer-body">
     <p>已完成登录页改造，并同步补齐基础交互与样式细节。</p>
     <h3>本次更新包括：</h3>
@@ -296,6 +316,7 @@ function enterConversation() {
   $('.app-header h1').textContent=chatTitles.get(activeChat)||$('.app-header h1').textContent;
   $('.app-header h1').title=$('.app-header h1').textContent;
   $('#message').rows=1;
+  window.CatpawExpertTeam?.syncControls();
 }
 function finishReply() {
   clearTimeout(replyTimer);
@@ -321,6 +342,7 @@ function newChat() {
   $('#attachment-preview').hidden=true;
   document.querySelectorAll('input[type=file]').forEach(input=>input.value='');
   activeChat='';updateInput();
+  window.CatpawExpertTeam?.syncControls();
 }
 function openHistory(index) {
   currentExpert='';
@@ -329,6 +351,7 @@ function openHistory(index) {
   closeSidebar();
   activeChat=history[index];
   enterConversation();
+  if (window.CatpawExpertTeam?.restore(activeChat)) return;
   const scheduled = scheduledConversations.get(activeChat);
   if (scheduled) {
     window.CatpawTaskConversation.selectRun(scheduled.selectedRunId);
@@ -350,6 +373,12 @@ function renderHistory() {
     const searchTitle = scheduled ? '定时任务 · '+scheduled.task.title : key;
     button.hidden = !title.includes(query) && !searchTitle.includes(query);
     button.querySelector('.history-title').textContent=(pinnedChats.has(key)?'置顶 · ':'')+title;
+    if (window.CatpawExpertTeam?.awaitsChoice(key)) {
+      const status = document.createElement('small');
+      status.className = 'team-history-status';
+      status.textContent = '待确认';
+      button.append(status);
+    }
     if (scheduled) {
       const clock = document.createElement('img');
       clock.className = 'scheduled-history-marker';
@@ -394,7 +423,7 @@ $('#side-nav').addEventListener('click',event=>{
   if(nav==='new'){newChat();return;}
   closeSidebar();
   if(nav==='skills'){openSkills();return;}
-  if(nav==='experts'){openExperts();return;}
+  if(nav==='experts'){window.CatpawExpertMarket.open();return;}
   if(nav==='library'){openAdd();content.querySelector('[data-attachment="book"]').click();return;}
   if(nav==='add-project'){$('#project-button').click();return;}
   if(nav==='cloud'){toast('云端模式 · 设计演示');return;}
@@ -404,9 +433,9 @@ $('#side-nav').addEventListener('click',event=>{
   if(nav==='scheduled'){window.CatpawScheduled.open();return;}
   if(nav==='settings') window.CatpawAppearance.open();
 });
-$('#conversation').addEventListener('click',async event=>{
+$('#app').addEventListener('click',async event=>{
   const button=event.target.closest('[data-copy-reply]');if(!button)return;
-  const text=button.closest('.message').querySelector('.answer-body').innerText;
+  const text=button.closest('.message, [data-member-path]').querySelector('.answer-body').innerText;
   try{await navigator.clipboard.writeText(text);toast('已复制回复');}catch{toast('当前浏览器无法访问剪贴板');}
 });
 renderHistory();
@@ -444,7 +473,7 @@ $('#editor-layer').addEventListener('keydown', event => {
     else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0].focus({preventScroll:true});}
   }
 });
-$('#conversation').addEventListener('click', event => {
+$('#app').addEventListener('click', event => {
   const button=event.target.closest('[data-feedback]');if(!button)return;
   const wasPressed=button.getAttribute('aria-pressed')==='true';
   button.closest('.reply-actions').querySelectorAll('[data-feedback]').forEach(el=>el.setAttribute('aria-pressed','false'));
@@ -457,6 +486,8 @@ $('#conversation').addEventListener('click', event => {
   if (scheduled) {
     if (wasPressed) scheduled.feedback.delete(scheduled.selectedRunId);
     else scheduled.feedback.set(scheduled.selectedRunId, button.dataset.feedback);
+  } else if (button.closest('[data-team-round]')) {
+    window.CatpawExpertTeam?.setFeedback(button, wasPressed ? '' : button.dataset.feedback);
   } else savedChats.set(activeChat,$('#conversation').innerHTML);
 });
 new ResizeObserver(() => updateInput()).observe($('#app'));
@@ -625,7 +656,7 @@ function handleConversationAction(action){
   if(action==='delete'){
     showSheet(heading('删除对话')+`<p class="sheet-note">删除“${escapeChatText(title)}”的对话记录？${scheduledConversations.has(key)?'定时任务将保留。':''}</p><button type="button" class="action-row delete" id="confirm-delete-chat">删除</button><button type="button" class="action-row" id="cancel-delete-chat">取消</button>`,'conversation-options-sheet');
     $('#cancel-delete-chat').onclick=closeSheet;
-    $('#confirm-delete-chat').onclick=()=>{newChat();savedChats.delete(key);scheduledConversations.delete(key);chatTitles.delete(key);chatFiles.delete(key);pinnedChats.delete(key);const index=history.indexOf(key);if(index!==-1)history.splice(index,1);renderHistory();closeSheet();toast('已删除对话');};
+    $('#confirm-delete-chat').onclick=()=>{newChat();window.CatpawExpertTeam?.forget(key);savedChats.delete(key);scheduledConversations.delete(key);chatTitles.delete(key);chatFiles.delete(key);pinnedChats.delete(key);const index=history.indexOf(key);if(index!==-1)history.splice(index,1);renderHistory();closeSheet();toast('已删除对话');};
   }
 }
 document.addEventListener('pointerdown',event=>{if(conversationMenu&&!conversationMenu.contains(event.target)&&!$('#more-button').contains(event.target))closeConversationMenu(false);},true);

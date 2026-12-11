@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56">
+  <defs><clipPath id="a"><rect width="56" height="56" rx="13"/></clipPath></defs>
+  <g clip-path="url(#a)">
+    <path fill="#f7d343" d="M0 0h56v56H0z"/>
+    <text x="28" y="32" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="22" font-weight="800" fill="#080808">美团</text>
+    <path fill="#81cec6" d="M0 41q28-4 56 1v14H0z"/><path fill="#080808" d="M0 46q27-12 56-1v11H0z"/>
+    <text x="28" y="52" text-anchor="middle" font-family="PingFang SC,sans-serif" font-weight="600" font-size="8.6" fill="white">企业版</text>
+  </g>
+</svg>

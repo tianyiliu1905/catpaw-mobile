@@ -2,7 +2,7 @@
 
 ## Current product weight policy
 
-All emphasized text uses **450**, and regular text uses **400**, as requested in the latest review. This applies to headings, navigation, buttons, selected tabs, and Markdown strong text. Source weights below describe the reviewed native baseline; the demo deliberately overrides any source weight above 400 through `demoWeightPolicy` during token generation. The native snapshot remains unchanged for traceability. Font sizes and line heights are unchanged. The browser may approximate 450 when the selected installed font does not provide that intermediate weight.
+Regular text and the seven primary sidebar entries from **新任务** through **NoCode** use **400**. Headings, buttons, selected tabs, and Markdown strong text use **450** for emphasis. The token generator applies these demo weights from `demoWeightPolicy`. Installed fonts may approximate intermediate weights.
 
 
 ## Source and baseline
@@ -71,7 +71,7 @@ Native dp and sp values map to CSS pixels at the browser's default scale. Browse
 | --- | --- | --- |
 | Sidebar brand / `headlineMedium` | 25 / 30 | 450 |
 | Page and picker title / `titleMedium` | 17 / 22 | 450 |
-| Body, navigation / `bodyLarge` | 17 / 22 | 400; sidebar entry emphasis weight 450 |
+| Body, navigation / `bodyLarge` | 17 / 22 | 400 |
 | Secondary body / `bodyMedium` | 15 / 20 | 400 |
 | Supporting text / `bodySmall` | 13 / 18 | 400 |
 | Primary button / `labelLarge` | 17 / 22 | 450 |
@@ -88,7 +88,7 @@ Scheduled-task cards use the reviewed, unscaled hierarchy: titles 17/22 at 450, 
 | Composer action | 36px visible surface, 19px glyph, 44px hit area |
 | Primary button | 44px regular; 52px large; 36px compact |
 | Standard switch | 51 × 31px, 27px thumb, 2px inset; enabled color is `online`, disabled color is iOS `switchTrack` |
-| Sidebar entry | 44px row, 17px text, weight 500 |
+| Sidebar entry | 44px row, 17px text, weight 400 |
 | Sidebar project/history row | 40px; 20px icon; shared 8px gap |
 | Segmented control | 32px height, 2px inset, capsule geometry |
 | Automation card | 16px radius, 16px horizontal, 12px top, and 16px bottom padding |
@@ -108,7 +108,7 @@ They are not identical:
 
 - iOS dark conversation is `#181818`; Android uses `#21201E`. The demo follows iOS for color.
 - iOS automation cards use the unscaled body/subheadline hierarchy. Android applies its explicit 0.85 text scale. The demo uses the user-reviewed unscaled card sizes, matching the iOS approach.
-- iOS sidebar entry weight is medium (500); Android uses 525 for optical parity. The demo follows iOS. Selected tabs and automation form labels also use iOS medium (500), replacing Android's 550 adjustment. Body text is regular (400); semibold titles remain 600.
+- Primary sidebar entries use weight 500 on iOS, 525 on Android, and 400 in the demo. Selected tabs and automation form labels also use iOS medium (500), replacing Android's 550 adjustment. Body text is regular (400); semibold titles remain 600.
 - iOS 1.4.3 uses a dark off-switch track of `#39393D`; the reviewed Android AgentKit contract uses `deviceOffline` (`#B7B7B7`). The demo follows iOS for this color.
 - UIKit system materials, dynamic type, and native spring physics cannot be represented as identical CSS primitives. The web retains its existing restrained transitions and honors reduced motion; source motion parameters are recorded as reference, not misrepresented as an exact browser spring implementation.
 

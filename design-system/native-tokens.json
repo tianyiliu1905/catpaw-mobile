@@ -387,6 +387,7 @@
   },
   "demoWeightPolicy": {
     "regular": 400,
+    "sidebarEntry": 400,
     "emphasis": 450
   }
 }

@@ -5,7 +5,7 @@ A buildless mobile design prototype using HTML, CSS, and JavaScript. Product UI 
 ## Separate presentation pages
 
 - `index.html`: the general **设计 Demo**, with the mobile conversation UI and its working controls.
-- `interaction-requirements.html`: the **交互任务** index, following the desktop task-list presentation. Search the list and open **添加企业知识** to review the current interaction task.
+- `interaction-requirements.html`: the **交互任务** index, following the desktop task-list presentation. Search the list to open a task prototype.
 - `interaction-requirements.html?task=knowledge&knowledge-mode=icons`: the knowledge task, initially showing **方案三**.
 - Add `&view=design` to open the task's flat design sheets directly.
 
@@ -79,3 +79,9 @@ The browsable design reference is `design-system.html`, also linked as **设计�
 The interaction-task index includes **定时任务入口调整** at `interaction-requirements.html?task=scheduled`, documenting the before/after navigation change alongside the live task prototype. Activating an enabled or paused task card opens its editor. Choosing **打开任务对话** from its ellipsis menu opens the latest run with its prompt and reply. Select **运行记录** in the conversation menu to open another run. The task card’s ellipsis menu includes **编辑**.
 
 The scheduled-task review defaults to a numbered design gallery (`?task=scheduled&view=design`), matching the knowledge-task presentation. It includes four captured states under `assets/design-review-scheduled/`, full-image inspection, before/after captions, and an interactive-preview tab.
+
+## Expert Team conversation
+
+Open **交互任务 → 专家团适配** (`interaction-requirements.html?task=expert-team`) to start the Sanlitun recruitment example. In **设计 Demo**, open **默认项目 → 专家团评估三里屯商圈** in the sidebar. The example uses the desktop sample request, portraits, findings, and points. Each page keeps its own conversation in memory.
+
+The recruitment sheet offers **商圈选址专家团**, **市场调研专家团**, and **经营分析专家**. Tapping a recommendation starts work immediately. **跳过，直接分析** or a 20-second countdown continues with the main conversation. Dismissing the sheet keeps the choice pending and the chat can reopen it. The work record links to member conversations and delegated tasks. The completed reply opens a mobile report with the full Markdown source and a points sheet for the round. Follow-up turns keep the selected team or expert.

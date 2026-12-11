@@ -348,6 +348,7 @@ window.CatpawDesignCatalog = {
   },
   "weights": {
     "regular": 400,
+    "sidebarEntry": 400,
     "emphasis": 450
   }
 };
