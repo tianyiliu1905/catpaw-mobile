@@ -109,7 +109,8 @@
 .sheet.team-sheet-recruit { height:auto;max-height:min(85%,510px); }
 .sheet.team-sheet-report { height:80%; }
 .sheet.team-sheet-location { height:auto; }
-:root:not([data-theme=dark]) .sheet.team-sheet-points { background:#fcfcfc; }
+:root:not([data-theme=dark]) .sheet.team-sheet-points,
+:root:not([data-theme=dark]) .sheet.team-sheet-recruit { background:#fcfcfc; }
 .team-sheet #sheet-content { display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden; }
 .team-sheet .sheet-handle { position:relative;width:64px;height:20px;min-height:20px;margin:0 auto;padding:0;border:0;background:transparent;touch-action:none; }
 .team-sheet .sheet-handle::before { content:'';position:absolute;left:50%;top:7px;transform:translateX(-50%);width:36px;height:5px;border-radius:6px;background:var(--cp-disabled-navigation-foreground); }
@@ -130,15 +131,18 @@
 .team-location-result p + p { margin-top:8px; }
 .team-inset-list,.team-timeline { background:var(--cp-surface-raised);border-radius:16px;overflow:hidden; }
 .team-inset-list>button,.team-option { position:relative; }
-.team-inset-list>button+button::before,.team-option+.team-option::before { content:'';position:absolute;inset:0 0 auto 62px;height:1px;background:var(--cp-divider); }
-.team-option+.team-option::before { left:58px; }
-.team-option { display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:12px;align-items:start;min-height:82px;padding:14px 4px;color:var(--cp-primary); }
-.team-option>.team-portrait { width:42px;height:42px;border-radius:var(--cp-radius-md); }
+.team-inset-list>button+button::before,.team-option+.team-option::before { content:'';position:absolute;inset:0 0 auto 62px;height:.5px;background:var(--cp-row-divider); }
+.team-option+.team-option::before { left:64px; }
+.team-option { display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;align-items:center;min-height:74px;padding:14px 4px;color:var(--cp-primary); }
+.team-option>.team-portrait { width:48px;height:48px;border-radius:var(--cp-radius-md); }
+.team-option-head { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+.team-option-title { display:flex;align-items:center;gap:6px;min-width:0; }
+.team-option-title strong { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.team-option-tag { display:inline-flex;align-items:center;flex:none;height:22px;padding:0 8px;border:1px solid color-mix(in srgb,var(--cp-primary) 18%,transparent);border-radius:999px;background:transparent;color:var(--cp-secondary);font-size:12px;line-height:1;font-weight:var(--weight-body);white-space:nowrap; }
 .team-row-copy strong { display:block;font-size:16px;line-height:22px; }
 .team-row-copy small { display:block;margin-top:4px;color:var(--cp-secondary);font-size:13px;line-height:18px; }
-.team-option-match { white-space:nowrap;font-variant-numeric:tabular-nums; }
-.team-option-match.is-highlighted { color:var(--cp-online); }
-.team-option-match::after { content:'';display:inline-block;width:1px;height:10px;margin-inline-start:5px;background:var(--cp-control-glass-stroke); }
+.team-option-match { display:inline-flex;align-items:center;flex:none;height:22px;padding:0 8px;border-radius:999px;background:var(--cp-secondary-fill);color:var(--cp-secondary);font-size:12px;line-height:1;font-weight:var(--weight-body);white-space:nowrap;font-variant-numeric:tabular-nums; }
+.team-option-match.is-highlighted { background:var(--cp-fresh-badge-fill);color:var(--cp-fresh-badge-text); }
 .team-option:active,.team-list-row:active,.team-cost-line:is(button,summary):active { background:var(--cp-tertiary-fill); }
 .team-sheet-footer { flex-direction:column;align-items:stretch;gap:10px;padding:8px 16px 0;flex:none; }
 .team-sheet-footer [data-team-countdown] { text-align:center;font-size:12px;color:#a6a6a6;font-variant-numeric:tabular-nums; }
@@ -161,7 +165,7 @@
 .team-cost-list { background:var(--cp-surface-raised);border:var(--cost-list-border-width) solid color-mix(in srgb,var(--cp-primary) 13%,transparent);border-radius:20px;overflow:hidden; }
 .team-cost-list > * + *, .team-cost-children { position:relative; }
 .team-cost-list > * + *::before, .team-cost-children::before {
-  content:'';position:absolute;inset:0 var(--cost-row-inset) auto;height:1px;background:var(--cp-divider);pointer-events:none;
+  content:'';position:absolute;inset:0 var(--cost-row-inset) auto;height:.5px;background:var(--cp-row-divider);pointer-events:none;
 }
 .team-cost-children { padding-inline-start:14px; }
 .team-cost-branch > summary { list-style:none;cursor:pointer; }

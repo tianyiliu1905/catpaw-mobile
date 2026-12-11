@@ -9,8 +9,8 @@
   const reportName = '三里屯商圈竞争与客群评估报告';
   const asset = 'assets/expert-team/';
   const choices = [
-    {name:'商圈选址专家团', image:'location', match:98, highlightMatch:true, reason:'核对周边竞品、到访客群与消费时段。'},
-    {name:'市场调研专家团', image:'market', match:92, highlightMatch:true, reason:'梳理市场供给、竞品分布与目标客群。'},
+    {name:'商圈选址专家团', image:'location', isTeam:true, match:98, highlightMatch:true, reason:'核对周边竞品、到访客群与消费时段。'},
+    {name:'市场调研专家团', image:'market', isTeam:true, match:92, highlightMatch:true, reason:'梳理市场供给、竞品分布与目标客群。'},
     {name:'经营分析专家', image:'business', match:76, reason:'结合门店收入与成本，测算经营可行性。'}
   ];
   const planner = {name:'选址规划专家', image:'collaboration-planner', cost:296, task:'整理三里屯太古里的选址条件和核验顺序。', result:'先核实目标铺位的租金与空置情况，再结合周边竞品和到访客群安排实地考察。'};
@@ -280,7 +280,7 @@
     return true;
   }
   function memberRow(node,path) {
-    return `<button type="button" class="team-list-row" data-team-action="member" data-path="${path}">${portrait(node)}<span class="team-row-copy"><strong>${node.name}</strong><small>${node.task}</small></span><small class="team-state" data-member-state="${path}"></small>${arrow}</button>`;
+    return `<button type="button" class="team-list-row" data-team-action="member" data-path="${path}">${portrait(node)}<span class="team-row-copy"><strong>${node.name}</strong><small>${node.task}</small></span></button>`;
   }
   function costLine(name, cost, path) {
     const cells = `<span>${name}</span><span>${money(cost)}</span>`;
@@ -304,8 +304,8 @@
     </div>`;
     if (kind === 'recruit') return `<div class="team-options">${choices.map((item,i)=>`
       <button type="button" class="team-option" data-team-choice="${i}">
-        ${portrait(item)}<span class="team-row-copy"><strong>${item.name}</strong>
-          <small><span class="team-option-match${item.highlightMatch ? ' is-highlighted' : ''}">匹配度 ${item.match}%</span> ${item.reason}</small>
+        ${portrait(item)}<span class="team-row-copy"><span class="team-option-head"><span class="team-option-title"><strong>${item.name}</strong>${item.isTeam ? '<span class="team-option-tag">专家团</span>' : ''}</span><span class="team-option-match${item.highlightMatch ? ' is-highlighted' : ''}">匹配度 ${item.match}%</span></span>
+          <small>${item.reason}</small>
         </span>
       </button>`).join('')}</div>`;
     if (kind === 'work') {
