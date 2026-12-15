@@ -9,11 +9,11 @@
   const reportName = '三里屯商圈竞争与客群评估报告';
   const asset = 'assets/expert-team/';
   const choices = [
-    {name:'商圈选址专家团', image:'location', isTeam:true, match:98, highlightMatch:true, reason:'核对周边竞品、到访客群与消费时段。'},
-    {name:'市场调研专家团', image:'market', isTeam:true, match:92, highlightMatch:true, reason:'梳理市场供给、竞品分布与目标客群。'},
+    {name:'商圈选址专家团', longName:'核心商圈选址与客群评估专家团', image:'location', isTeam:true, match:98, highlightMatch:true, reason:'核对周边竞品、到访客群与消费时段。'},
+    {name:'市场调研专家团', longName:'商业供给与竞品分布调研专家团', image:'market', isTeam:true, match:92, reason:'梳理市场供给、竞品分布与目标客群。'},
     {name:'经营分析专家', image:'business', match:76, reason:'结合门店收入与成本，测算经营可行性。'}
   ];
-  const planner = {name:'选址规划专家', image:'collaboration-planner', cost:296, task:'整理三里屯太古里的选址条件和核验顺序。', result:'先核实目标铺位的租金与空置情况，再结合周边竞品和到访客群安排实地考察。'};
+  const planner = {name:'选址规划专家', lead:true, image:'collaboration-planner', cost:296, task:'整理三里屯太古里的选址条件和核验顺序。', result:'先核实目标铺位的租金与空置情况，再结合周边竞品和到访客群安排实地考察。'};
   const check = {name:'竞品数据核对', cost:70, task:'核对竞品名单的范围与距离分档。', result:'核心圈层按 3,600 米统计。竞品名单有 2,298 家，与设施统计中的 2,302 家采用不同口径。'};
   const competition = {name:'竞争格局专家', image:'data-analyst', cost:276, task:'核对周边同业态门店的数量与距离分布。', result:'核心圈层内有 2,298 家同业态竞品，其中 295 家在 500 米内。多数近距门店的实际客流仍需现场核验。', children:[check]};
   const audience = {name:'客群研究专家', image:'strategy-advisor', cost:155, task:'对照区域人群与点位到访者，核对年龄和消费时段。', result:'18–34 岁占到访者的 69%。周末日均到访量比工作日高 54%，可优先测试日间至傍晚的短时体验。'};
@@ -24,9 +24,10 @@
   const money = cost => (cost / 100).toFixed(2);
   const total = node => node.cost + (node.children || []).reduce((sum,child) => sum + total(child), 0);
   const amount = round => round.cost + round.nodes.reduce((sum,node) => sum + total(node), 0);
+  const subagentIcon = '<svg class="team-subagent-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4.3V2.5" fill="none" stroke-width="2" stroke-linecap="round" stroke="currentColor"/><path d="M15.4756 4.00195C17.822 4.01264 19.1044 4.09809 20.0312 4.78223C20.3643 5.02816 20.6572 5.32438 20.8994 5.66016C21.4496 6.42307 21.5954 7.4183 21.623 9.03516C22.2962 9.18293 22.7998 9.7825 22.7998 10.5V15.5C22.7998 16.291 22.1876 16.9372 21.4111 16.9941C21.3099 17.7005 21.1506 18.2662 20.8887 18.7695L20.7764 18.9756C20.1947 19.9941 19.3258 20.8211 18.2764 21.3525C16.9985 21.9995 15.3322 22 12 22L10.8262 21.999C8.25711 21.9902 6.8409 21.9187 5.72266 21.3525C4.67348 20.8211 3.8052 19.9939 3.22363 18.9756L3.11133 18.7695C2.84939 18.2661 2.68838 17.7006 2.58691 16.9941C1.81137 16.9363 1.2002 16.2903 1.2002 15.5V10.5C1.2002 9.78283 1.70332 9.18328 2.37598 9.03516C2.40117 7.55993 2.52505 6.60215 2.96484 5.86621L3.10059 5.66016C3.28226 5.40828 3.49229 5.17839 3.72656 4.97559L3.96875 4.78223C4.89548 4.09808 6.17738 4.01265 8.52344 4.00195L9.59668 4H14.4033L15.4756 4.00195ZM9.59668 5.5C8.04045 5.5 6.99442 5.50216 6.20117 5.58887C5.43619 5.67254 5.08815 5.81939 4.85938 5.98828C4.65115 6.14202 4.46781 6.32816 4.31641 6.53809C4.15025 6.76873 4.00674 7.11761 3.93164 7.88281C3.85371 8.67702 3.86357 9.72293 3.88086 11.2793L3.89453 12.4844C3.91331 14.1747 3.92679 15.3527 4.01172 16.2695C4.09503 17.1686 4.23777 17.6857 4.44141 18.0771C4.87572 18.9118 5.56106 19.5895 6.40039 20.0146C6.79408 20.214 7.31288 20.3505 8.21289 20.4238C9.13068 20.4986 10.3092 20.5 12 20.5C13.6907 20.5 14.8693 20.4986 15.7871 20.4238C16.6868 20.3505 17.205 20.2139 17.5986 20.0146C18.4381 19.5896 19.1232 18.9118 19.5576 18.0771C19.7613 17.6857 19.904 17.1688 19.9873 16.2695C20.0722 15.3527 20.0867 14.1747 20.1055 12.4844L20.1191 11.2793C20.1364 9.72291 20.1453 8.67702 20.0674 7.88281C19.9922 7.11725 19.8489 6.76872 19.6826 6.53809C19.5312 6.32815 19.3479 6.14202 19.1396 5.98828C18.9108 5.81954 18.5634 5.67247 17.7988 5.58887C17.0055 5.50214 15.9597 5.5 14.4033 5.5H9.59668Z" fill="currentColor" stroke="none"/><path d="M14 16C13.5805 16.6007 12.8409 17 12 17C11.1591 17 10.4195 16.6007 10 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M8.00127 13.3332C8.73727 13.3332 9.33457 12.7363 9.33457 11.9999C9.33457 11.2635 8.73727 10.6665 8.00127 10.6665C7.26527 10.6665 6.66797 11.2635 6.66797 11.9999C6.66797 12.7363 7.26527 13.3332 8.00127 13.3332Z" fill="currentColor" stroke="none"/><path d="M16.0013 13.3332C16.7373 13.3332 17.3346 12.7363 17.3346 11.9999C17.3346 11.2635 16.7373 10.6665 16.0013 10.6665C15.2653 10.6665 14.668 11.2635 14.668 11.9999C14.668 12.7363 15.2653 13.3332 16.0013 13.3332Z" fill="currentColor" stroke="none"/></svg>';
   const portrait = (item, cls='') => item.image
     ? `<img class="team-portrait ${cls}" src="${asset}${item.image}.jpg" alt="">`
-    : `<span class="team-portrait team-glyph ${cls}">${icon('skills')}</span>`;
+    : `<span class="team-portrait team-glyph ${cls}">${subagentIcon}</span>`;
   const arrow = '<span class="team-chevron" aria-hidden="true"></span>';
   const expertIcon = `<svg class="team-expert-icon" viewBox="0 0 24 24" aria-hidden="true"><image href="${asset}brain-figma.svg" x="1" y="1" width="21.5" height="21.5"/></svg>`;
   const key = newConversationKey(title);
@@ -40,6 +41,8 @@
   let progressDue;
   let countdown;
   let pages = [];
+  let mixedPickerMode = false;
+  let recruitOverflowMode = false;
   const active = () => registered && activeChat === key && !$('#conversation').hidden;
   const current = () => rounds.at(-1);
   const chosen = round => choices[round.choice];
@@ -47,7 +50,7 @@
   expertPicker.className = 'team-run-picker';
   expertPicker.hidden = true;
   expertPicker.innerHTML = `<summary>${expertIcon}<span></span></summary>
-    <section class="team-run-panel" aria-label="参与专家"><h3>参与专家</h3><div class="team-run-list"></div></section>`;
+    <section class="team-run-panel" aria-label="专家"><div class="team-run-list"></div></section>`;
   $('#chat-form').before(expertPicker);
 
   function makeRound(user, choice = null) {
@@ -66,21 +69,37 @@
     return round.nodes.slice(0, round.id > 0 || round.choice === 2 ? 1 : 3);
   }
   function syncExpertPicker(round) {
-    if (!active() || round?.phase !== 'summary' || !round.nodes.length) {
+    if (!active() || !['working', 'summary', 'done'].includes(round?.phase) || !round.nodes.length) {
       expertPicker.hidden = true;
       expertPicker.open = false;
       return;
     }
-    if (!expertPicker.hidden && expertPicker.dataset.teamRound === String(round.id)) return;
-    const experts = participatingExperts(round);
-    expertPicker.dataset.teamRound = round.id;
-    expertPicker.querySelector('summary span').textContent = experts.length + ' 位专家';
-    expertPicker.querySelector('.team-run-list').innerHTML = experts.map((expert, i) => {
-      const state = memberState(round, String(i));
-      return `<button type="button" data-team-action="member" data-path="${i}" aria-haspopup="dialog">
-        <span class="team-run-dot" data-state="${state}" aria-hidden="true"></span>
-        <span class="team-run-copy"><strong>${expert.name}</strong><small>${state}</small></span>${arrow}</button>`;
-    }).join('');
+    const modeKey = `${round.id}:${round.phase}:${round.step}:${mixedPickerMode ? 'mixed' : 'experts'}`;
+    if (!expertPicker.hidden && expertPicker.dataset.teamPickerKey === modeKey) return;
+    const experts = participatingExperts(round)
+      .map((node, idx) => ({ node, idx }))
+      .filter(({ node }) => !node.lead);
+    const subagents = mixedPickerMode && !round.id && round.choice !== 2 ? round.nodes.slice(4) : [];
+    const hasSubagents = subagents.length > 0;
+    const renderRow = (node, idx) => {
+      const state = memberState(round, String(idx));
+      const subCount = node.children?.length || 0;
+      const subBadge = subCount
+        ? `<span class="team-run-sep" aria-hidden="true"></span><span class="team-run-subcount">${subagentIcon}${subCount}</span>`
+        : '';
+      const leadBadge = node.lead ? '<span class="team-lead-badge">负责人</span>' : '';
+      return `<button type="button" data-team-action="member" data-path="${idx}" aria-haspopup="dialog">
+        ${portrait(node)}
+        <span class="team-run-copy"><span class="team-run-name"><strong>${node.name}</strong>${leadBadge}</span><small class="team-run-meta"><span>${state}</span>${subBadge}</small></span>${arrow}</button>`;
+    };
+    expertPicker.dataset.teamRound = String(round.id);
+    expertPicker.dataset.teamPickerKey = modeKey;
+    expertPicker.querySelector('summary span').textContent = hasSubagents ? '专家和子智能体' : (experts.length + ' 位专家');
+    const panel = expertPicker.querySelector('.team-run-panel');
+    panel.setAttribute('aria-label', hasSubagents ? '专家和子智能体' : '专家');
+    expertPicker.querySelector('.team-run-list').innerHTML =
+      `<h3>专家</h3>${experts.map(({ node, idx }) => renderRow(node, idx)).join('')}` +
+      (hasSubagents ? `<h3>子智能体</h3>${subagents.map((agent, i) => renderRow(agent, 4 + i)).join('')}` : '');
     expertPicker.hidden = false;
   }
   function followupText(round) {
@@ -292,8 +311,7 @@
     if (!node.children?.length) return costLine(node.name, node.cost, path);
     return `<details class="team-cost-branch">
       <summary class="team-cost-line"><span class="team-cost-label">${node.name}${arrow}</span><span>${money(total(node))}</span></summary>
-      <div class="team-cost-children">${costLine('当前任务', node.cost, path)}
-        ${node.children.map((child, i) => costRow(child, path + '.' + i)).join('')}</div>
+      <div class="team-cost-children">${node.children.map((child, i) => costRow(child, path + '.' + i)).join('')}</div>
     </details>`;
   }
   function sheetBody(page) {
@@ -304,7 +322,7 @@
     </div>`;
     if (kind === 'recruit') return `<div class="team-options">${choices.map((item,i)=>`
       <button type="button" class="team-option" data-team-choice="${i}">
-        ${portrait(item)}<span class="team-row-copy"><span class="team-option-head"><span class="team-option-title"><strong>${item.name}</strong>${item.isTeam ? '<span class="team-option-tag">专家团</span>' : ''}</span><span class="team-option-match${item.highlightMatch ? ' is-highlighted' : ''}">匹配度 ${item.match}%</span></span>
+        ${portrait(item)}<span class="team-row-copy"><span class="team-option-head"><span class="team-option-title"><strong>${recruitOverflowMode && item.longName ? item.longName : item.name}</strong>${item.isTeam ? '<img class="team-option-icon" src="assets/expert-market/team-group.svg" alt="专家团" width="16" height="16">' : ''}</span><span class="team-option-match${item.highlightMatch ? ' is-highlighted' : ''}">匹配度 ${item.match}%</span></span>
           <small>${item.reason}</small>
         </span>
       </button>`).join('')}</div>`;
@@ -317,13 +335,13 @@
     }
     if (kind === 'member') {
       const node = getNode(round,path);
+      const isSublevel = pages.length > 1;
       return `<div class="team-assignment" aria-label="分配的任务">${node.task}</div>
-        <div class="team-member-heading">${portrait(node)}<strong>${node.name}</strong><small class="team-state" data-member-state="${path}"></small></div>
+        ${isSublevel ? '' : `<div class="team-member-heading">${portrait(node)}<strong>${node.name}</strong><small class="team-state" data-member-state="${path}"></small></div>`}
         <div data-team-round="${round.id}" data-member-path="${path}">
           <p class="answer-body" data-member-result aria-live="polite"></p>
           ${replyFooter(round,path)}
-        </div>
-        ${node.children?.length ? `<h3>委派的子任务</h3><div class="team-inset-list">${node.children.map((child,i)=>memberRow(child,path+'.'+i)).join('')}</div>` : ''}`;
+        </div>`;
     }
     if (kind === 'points') {
       if (path) {
@@ -390,9 +408,30 @@
     const back = pages.length > 1 ? `<button class="team-back" type="button" data-team-action="back" aria-label="返回上一层">${icon('schedule-back')}</button>` : '<span></span>';
     const close = ['recruit','points','work'].includes(page.kind) ? '' : `<button type="button" data-action="close-sheet" aria-label="关闭面板">${icon('close')}</button>`;
     const header = page.kind === 'member'
-      ? `<h2 id="sheet-title" hidden>${title}</h2>`
+      ? (pages.length > 1
+        ? `<header class="team-sheet-head">${back}<h2 id="sheet-title">${getNode(page.round, page.path).name}</h2><span></span></header>`
+        : `<h2 id="sheet-title" hidden>${title}</h2>`)
       : `<header class="team-sheet-head">${back}<h2 id="sheet-title">${title}</h2>${close}</header>`;
-    const foot = page.kind === 'recruit' ? '<footer class="team-sheet-footer"><button type="button" data-team-action="skip">跳过，直接分析</button><small data-team-countdown>20 秒后自动跳过</small></footer>' : '';
+    let foot = '';
+    if (page.kind === 'recruit') {
+      foot = '<footer class="team-sheet-footer"><button type="button" data-team-action="skip">跳过</button><small data-team-countdown>20 秒后自动跳过</small></footer>';
+    } else if (page.kind === 'member') {
+      const node = getNode(page.round, page.path);
+      if (node.children?.length) {
+        foot = `<details class="team-run-picker team-subagent-picker">
+          <summary>${subagentIcon}<span>${node.children.length} 个子智能体</span></summary>
+          <section class="team-run-panel" aria-label="子智能体">
+            <div class="team-run-list"><h3>子智能体</h3>${node.children.map((child, i) => {
+              const childPath = `${page.path}.${i}`;
+              const state = memberState(page.round, childPath);
+              return `<button type="button" data-team-action="member" data-path="${childPath}" aria-haspopup="dialog">
+                ${portrait(child)}
+                <span class="team-run-copy"><strong>${child.name}</strong><small data-member-state="${childPath}">${state}</small></span>${arrow}</button>`;
+            }).join('')}</div>
+          </section>
+        </details>`;
+      }
+    }
     showSheet(`${header}<div class="team-sheet-body">${sheetBody(page)}</div>${foot}`, 'team-sheet team-sheet-'+page.kind);
     updateProgress(page);
     stopCountdown();
@@ -428,7 +467,74 @@
   }
   content.addEventListener('click',handleAction);
   $('#conversation').addEventListener('click',handleAction);
+  function pickerMetrics(panel, pill) {
+    const pr = panel.getBoundingClientRect();
+    const sr = pill.getBoundingClientRect();
+    if (!pr.width || !pr.height) return null;
+    const scale = pr.width / panel.offsetWidth || 1;
+    return {
+      panelW: pr.width / scale,
+      panelH: pr.height / scale,
+      pillW: sr.width / scale,
+      pillH: sr.height / scale
+    };
+  }
+  function togglePicker(picker) {
+    if (!picker) return;
+    const panel = picker.querySelector('.team-run-panel');
+    const pill = picker.querySelector('summary');
+    const list = picker.querySelector('.team-run-list');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panel?.getAnimations().forEach(a => a.cancel());
+    list?.getAnimations().forEach(a => a.cancel());
+    if (list) list.style.removeProperty('width');
+    if (!picker.open) {
+      picker.open = true;
+      if (reduce || !panel || !pill) return;
+      const m = pickerMetrics(panel, pill);
+      if (!m) return;
+      if (list) list.style.width = `${Math.max(0, m.panelW - 18)}px`;
+      const opening = panel.animate([
+        { width: `${m.pillW}px`, height: `${m.pillH}px`, bottom: '0px', borderRadius: '999px', padding: '0px' },
+        { width: `${m.panelW}px`, height: `${m.panelH}px`, bottom: '-8px', borderRadius: '24px', padding: '10px 8px 56px' }
+      ], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      list?.animate([
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 200, delay: 55, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
+      opening.onfinish = () => list?.style.removeProperty('width');
+      return;
+    }
+    if (reduce || !panel || !pill) {
+      picker.open = false;
+      return;
+    }
+    const m = pickerMetrics(panel, pill);
+    if (!m) {
+      picker.open = false;
+      return;
+    }
+    if (list) list.style.width = `${Math.max(0, m.panelW - 18)}px`;
+    list?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' });
+    const closing = panel.animate([
+      { width: `${m.panelW}px`, height: `${m.panelH}px`, bottom: '-8px', borderRadius: '24px', padding: '10px 8px 56px' },
+      { width: `${m.pillW}px`, height: `${m.pillH}px`, bottom: '0px', borderRadius: '999px', padding: '0px' }
+    ], { duration: 210, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+    closing.onfinish = () => {
+      picker.open = false;
+      list?.getAnimations().forEach(a => a.cancel());
+      list?.style.removeProperty('width');
+    };
+  }
+  function handlePickerSummaryClick(event) {
+    const summary = event.target.closest('.team-run-picker > summary');
+    if (!summary) return;
+    event.preventDefault();
+    togglePicker(summary.parentElement);
+  }
+  expertPicker.addEventListener('click', handlePickerSummaryClick);
   expertPicker.addEventListener('click', handleAction);
+  content.addEventListener('click', handlePickerSummaryClick);
   expertPicker.addEventListener('toggle', () => {
     const round = current();
     if (!expertPicker.open && round?.phase === 'summary' && !round.paused && round.remaining === 0) {
@@ -437,12 +543,23 @@
   });
   document.addEventListener('pointerdown', event => {
     if (expertPicker.open && layer.hidden && !expertPicker.contains(event.target)) expertPicker.open = false;
+    const subPicker = content.querySelector('.team-subagent-picker[open]');
+    if (subPicker && !subPicker.contains(event.target)) subPicker.open = false;
   });
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !expertPicker.open || !layer.hidden || event.defaultPrevented) return;
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const subPicker = content.querySelector('.team-subagent-picker[open]');
+    if (subPicker && !layer.hidden) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      subPicker.open = false;
+      subPicker.querySelector('summary')?.focus({preventScroll:true});
+      return;
+    }
+    if (!expertPicker.open || !layer.hidden) return;
     expertPicker.open = false;
     expertPicker.querySelector('summary').focus({preventScroll:true});
-  });
+  }, true);
   // Restrict dragging to the sheet chrome so long reports keep native scrolling.
   let drag;
   let ignoreHandleClick = false;
@@ -526,6 +643,21 @@
     next.querySelector('[data-icon=next]').toggleAttribute('hidden', round.phase === 'done');
     next.querySelector('[data-icon=restart]').toggleAttribute('hidden', round.phase !== 'done');
     controls.querySelector('[data-control=text]').disabled = round.id > 0 || phase === 0 || round.paused;
+    const modeWrap = controls.querySelector('[data-review-mode]');
+    if (modeWrap) {
+      const showMode = ['working', 'summary', 'done'].includes(round.phase) && !round.id && round.choice !== 2;
+      modeWrap.hidden = !showMode;
+      modeWrap.querySelectorAll('[data-control="picker-mode"]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String((btn.dataset.mode === 'mixed') === mixedPickerMode));
+      });
+    }
+    const recruitWrap = controls.querySelector('[data-review-recruit-mode]');
+    if (recruitWrap) {
+      recruitWrap.hidden = round.phase !== 'choose';
+      recruitWrap.querySelectorAll('[data-control="recruit-overflow"]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String((btn.dataset.mode === 'long') === recruitOverflowMode));
+      });
+    }
   }
   function mountControls(toolbar) {
     const paths = {
@@ -546,6 +678,14 @@
           <button type="button" data-control="pause">${glyph('pause')}${glyph('play')}</button>
           <button type="button" data-control="next">${glyph('next')}${glyph('restart')}</button>
         </div><button type="button" data-control="text">重播文字</button>
+        <div class="team-review-mode" data-review-mode role="group" aria-label="悬浮条展示模式" hidden>
+          <button type="button" data-control="picker-mode" data-mode="experts" aria-pressed="true">仅专家</button>
+          <button type="button" data-control="picker-mode" data-mode="mixed" aria-pressed="false">含子智能体</button>
+        </div>
+        <div class="team-review-mode" data-review-recruit-mode role="group" aria-label="招募文案长度" hidden>
+          <button type="button" data-control="recruit-overflow" data-mode="normal" aria-pressed="true">常规</button>
+          <button type="button" data-control="recruit-overflow" data-mode="long" aria-pressed="false">超长信息</button>
+        </div>
       </div>`;
     toolbar.append(controls);
     controls.addEventListener('click', event => {
@@ -560,6 +700,15 @@
         button.setAttribute('aria-label', button.title);
       } else if (action === 'pause') {
         pauseOrResume(round);
+      } else if (action === 'picker-mode') {
+        mixedPickerMode = button.dataset.mode === 'mixed';
+        syncControls();
+      } else if (action === 'recruit-overflow') {
+        recruitOverflowMode = button.dataset.mode === 'long';
+        syncControls();
+        if (pages.at(-1)?.kind === 'recruit') {
+          content.querySelector('.team-sheet-body').innerHTML = sheetBody(pages.at(-1));
+        }
       } else {
         window.CatpawDemoKeyboard?.dismiss(true);
         if (action === 'text') {
@@ -638,7 +787,10 @@
     document.documentElement.classList.add('has-design-review');
     const toolbar = document.createElement('div');
     toolbar.className = 'review-toolbar';
-    toolbar.innerHTML = '<div class="review-task-heading"><a class="task-back" href="interaction-requirements.html">‹ 任务列表</a><span class="review-product">专家团适配</span></div><a class="team-replay" href="interaction-requirements.html?task=expert-team">重新演示</a>';
+    toolbar.innerHTML = '<div class="review-task-heading"><a class="task-back" href="interaction-requirements.html">‹ 任务列表</a><span class="review-product">专家团适配</span></div><div class="review-toolbar-actions"><a class="team-replay" href="interaction-requirements.html?task=expert-team">重新演示</a></div>';
+    if (window.CatpawAppearance?.createThemeToggle) {
+      toolbar.querySelector('.review-toolbar-actions').prepend(window.CatpawAppearance.createThemeToggle());
+    }
     document.body.prepend(toolbar);
     mountControls(toolbar);
     openHistory(history.indexOf(key));

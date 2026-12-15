@@ -7,7 +7,8 @@
   const phone = document.querySelector('#app');
   document.documentElement.classList.add('has-design-review');
   const toolbar = document.createElement('div');toolbar.className='review-toolbar';
-  toolbar.innerHTML='<div class="review-task-heading"><a class="task-back" href="interaction-requirements.html">‹ 任务列表</a><span class="review-product">添加企业知识</span></div><div class="review-tabs" role="tablist" aria-label="预览方式"><button type="button" role="tab" id="review-interactive" aria-controls="app" aria-selected="true">交互演示</button><button type="button" role="tab" id="review-design" aria-controls="review-gallery" aria-selected="false" tabindex="-1">设计稿</button></div>';
+  toolbar.innerHTML='<div class="review-task-heading"><a class="task-back" href="interaction-requirements.html">‹ 任务列表</a><span class="review-product">添加企业知识</span></div><div class="review-toolbar-actions"><div class="review-tabs" role="tablist" aria-label="预览方式"><button type="button" role="tab" id="review-interactive" aria-controls="app" aria-selected="true">交互演示</button><button type="button" role="tab" id="review-design" aria-controls="review-gallery" aria-selected="false" tabindex="-1">设计稿</button></div></div>';
+  if (window.CatpawAppearance?.createThemeToggle) { toolbar.querySelector('.review-toolbar-actions').prepend(window.CatpawAppearance.createThemeToggle()); }
   const gallery=document.createElement('section');gallery.className='review-gallery';gallery.id='review-gallery';gallery.hidden=true;gallery.setAttribute('role','tabpanel');gallery.setAttribute('aria-labelledby','review-design');
   gallery.innerHTML='<header class="review-heading"><div><h1>添加知识库</h1></div><button type="button" class="review-regenerate">重新生成</button></header><p class="review-progress" role="status" aria-live="polite" hidden></p><div class="review-steps"></div>';
   document.body.prepend(toolbar);document.body.append(gallery);

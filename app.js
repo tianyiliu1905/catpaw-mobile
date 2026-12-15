@@ -376,7 +376,7 @@ function renderHistory() {
     if (window.CatpawExpertTeam?.awaitsChoice(key)) {
       const status = document.createElement('small');
       status.className = 'team-history-status';
-      status.textContent = '待确认';
+      status.textContent = '等待批准';
       button.append(status);
     }
     if (scheduled) {
@@ -563,11 +563,43 @@ window.CatpawTaskConversation={
     const record=scheduledConversations.get(activeChat);
     if (!record) return;
     const run=record.runs.find(item=>item.id===id);
+    if (run) run.unread=false;
     record.selectedRunId=run?.id;
     const conversation=$('#conversation');
     conversation.innerHTML=run ? scheduledRunMarkup(record.task,run,record.feedback.get(id)) : '<p class="sheet-note">暂无运行记录</p>';
     conversation.scrollTop=0;
     updateConversationHeader();
+  },
+  renderRunHistoryRows(items, { currentRunId = this.currentRunId, showSummary = false, summaryFor } = {}) {
+    return items.map((run, index) => {
+      const current = run.id === currentRunId;
+      const summary = showSummary
+        ? `<small>${escapeChatText(summaryFor ? summaryFor(run) : (run.summary || '查看运行结果'))}</small>`
+        : '';
+      const trailing = current
+        ? '<small class="run-history-current" aria-hidden="true">当前</small>'
+        : run.unread
+          ? '<span class="run-history-unread" role="img" aria-label="未读"></span>'
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+      return `<button type="button" class="run-history-row" data-history-run="${index}"${current ? ' aria-current="true"' : ''}>
+        <span><time datetime="${escapeChatText(run.at)}">${escapeChatText(formatScheduledRunTime(run.at))}</time>${summary}</span>
+        ${trailing}
+      </button>`;
+    }).join('') || '<p class="sheet-note">暂无运行记录</p>';
+  },
+  openRunHistorySheet() {
+    const runs = this.runs();
+    showSheet(
+      `<h2 class="sheet-title" id="sheet-title">运行记录</h2><div class="run-history-list">${this.renderRunHistoryRows(runs, { currentRunId: this.currentRunId })}</div>`,
+      'conversation-options-sheet run-history-sheet'
+    );
+    content.querySelectorAll('[data-history-run]').forEach(button => button.addEventListener('click', event => {
+      event.stopPropagation();
+      const run = runs[Number(button.dataset.historyRun)];
+      closeSheet();
+      closeConversationMenu(false);
+      this.selectRun(run.id);
+    }));
   }
 };
 $('#menu-button').addEventListener('click',event=>{
@@ -633,12 +665,8 @@ function handleConversationAction(action){
     pinnedChats.has(key)?pinnedChats.delete(key):pinnedChats.add(key);renderHistory();toast(pinnedChats.has(key)?'已置顶对话':'已取消置顶');return;
   }
   if(action==='records'){
-    const runs=window.CatpawTaskConversation.runs();
-    showSheet(heading('运行记录')+`<div class="conversation-records">${runs.map((run,index)=>`<button type="button" class="conversation-record" data-run-index="${index}"><span>${formatScheduledRunTime(run.at)}</span><small>${escapeChatText(run.summary||'查看运行结果')}</small></button>`).join('')||'<p class="sheet-note">暂无运行记录</p>'}</div>`,'conversation-options-sheet run-history-sheet');
-    content.querySelectorAll('[data-run-index]').forEach(button=>button.addEventListener('click',()=>{
-      const run=runs[Number(button.dataset.runIndex)];closeSheet();
-      window.CatpawTaskConversation.selectRun(run.id);
-    }));return;
+    window.CatpawTaskConversation.openRunHistorySheet();
+    return;
   }
   if(action==='rename'){
     showSheet(heading('重命名')+`<form id="rename-chat-form"><input class="conversation-name-input" aria-label="对话名称" maxlength="100" required value="${escapeChatText(title)}"><button class="action-row" type="submit">保存</button></form>`,'conversation-options-sheet');

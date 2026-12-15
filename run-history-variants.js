@@ -45,19 +45,11 @@
     return topics.length ? '本次重点：' + topics.join('、') : run.summary || '查看运行结果';
   }
   function rowMarkup(items, currentRunId) {
-    return items.map((run, index) => {
-      const current = run.id === currentRunId;
-      const summary = variant === 'page'
-        ? `<small>${escape(runTopics(run))}</small>`
-        : '';
-      const trailing = current
-        ? '<small class="run-history-current" aria-hidden="true">当前</small>'
-        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-      return `<button type="button" class="run-history-row" data-history-run="${index}"${current ? ' aria-current="true"' : ''}>
-        <span>${timestamp(run)}${summary}</span>
-        ${trailing}
-      </button>`;
-    }).join('') || '<p class="sheet-note">暂无运行记录</p>';
+    return window.CatpawTaskConversation.renderRunHistoryRows(items, {
+      currentRunId,
+      showSummary: variant === 'page',
+      summaryFor: runTopics
+    });
   }
   function closePage() {
     if (!recordPage) return;
@@ -149,12 +141,8 @@
     const items=window.CatpawTaskConversation.runs();
     if(variant==='sheet'){
       closeConversationMenu();
-      showSheet(
-        `<h2 class="sheet-title" id="sheet-title">运行记录</h2><div class="run-history-list">${rowMarkup(items, window.CatpawTaskConversation.currentRunId)}</div>`,
-        'conversation-options-sheet run-history-sheet'
-      );
+      window.CatpawTaskConversation.openRunHistorySheet();
       updateSheetMeasure();
-      bindRows(document.querySelector('#sheet-content'),items);
       return;
     }
     if(variant==='page') openRecordPage(items);
@@ -195,8 +183,9 @@
       panel.className = 'run-history-submenu';
       panel.setAttribute('role', 'menu');
       panel.setAttribute('aria-label', '运行记录');
+      const currentRunId = window.CatpawTaskConversation.currentRunId;
       const options = items.map((run, index) =>
-        `<button type="button" role="menuitem" data-history-run="${index}">${timestamp(run)}</button>`
+        `<button type="button" role="menuitem" data-history-run="${index}">${timestamp(run)}${run.unread && run.id !== currentRunId ? '<span class="run-history-unread" role="img" aria-label="未读"></span>' : ''}</button>`
       ).join('');
       panel.innerHTML = `<button type="button" role="menuitem" class="run-history-submenu-heading" aria-label="运行记录，返回对话菜单">${conversationMenuIcon('records')}<span>运行记录</span>${chevron}</button><div class="run-history-submenu-list">${options || '<p class="sheet-note">暂无运行记录</p>'}</div>`;
 

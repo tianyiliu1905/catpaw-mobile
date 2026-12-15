@@ -8,6 +8,7 @@
 .editor-layer { bottom:var(--keyboard-inset); }
 .phone.keyboard-open { --keyboard-inset:var(--demo-keyboard-height); }
 .phone.keyboard-open .app-surface { padding-bottom:calc(var(--demo-keyboard-height) + 12px); }
+.phone.keyboard-open .expert-market-results { padding-bottom:calc(var(--demo-keyboard-height) + 16px); }
 .phone.keyboard-open .welcome,
 .phone:has(#message:focus) .welcome { top:min(calc(34% - 24px - var(--context-extra-height,0px)),calc(100% - var(--keyboard-inset) - var(--composer-area-height,140px) - 96px)); }
 .demo-keyboard {
@@ -57,3 +58,13 @@
 .phone.keyboard-open .composer-area::before { opacity:1; }
 
 .phone.keyboard-open .composer { box-shadow:0 4px 16px rgba(0,0,0,.05); }
+:root[data-theme="dark"] .demo-keyboard {
+  --kbd:#2b2b2d;
+  --kbd-key:#535356;
+  --label:#ffffff;
+  --label4:rgba(255,255,255,.22);
+}
+:root[data-theme="dark"] .keyboard-dismiss { color:rgba(255,255,255,.68); }
+:root[data-theme="dark"] .keyboard-home-indicator { background:rgba(255,255,255,.85); }
+:root[data-theme="dark"] .composer-area::before { background:linear-gradient(to bottom,rgba(24,24,24,0),rgba(0,0,0,.38)); }
+:root[data-theme="dark"] .phone.keyboard-open .composer { box-shadow:0 4px 16px rgba(0,0,0,.36); }

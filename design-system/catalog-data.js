@@ -2,8 +2,8 @@
 window.CatpawDesignCatalog = {
   "paletteSource": {
     "repository": "ssh://git@git.sankuai.com/ee/catpaw-ios.git",
-    "branch": "release/1.4.3",
-    "commit": "c0ca9789fb3d90d2ef9901d59dbd093f7b4abf16",
+    "branch": "release/1.5.0",
+    "commit": "7d16f0cce2624b30b8880b0fc9611e8d4a8773c8",
     "files": [
       "CatPawNative/Sources/DesignSystem/Theme/CatPawColorTokens.swift",
       "CatPawNative/Sources/DesignSystem/Theme/CatPawAppTheme.swift",
@@ -25,8 +25,8 @@ window.CatpawDesignCatalog = {
     ],
     "comparison": {
       "repository": "ssh://git@git.sankuai.com/ee/catpaw-ios.git",
-      "branch": "release/1.4.3",
-      "commit": "c0ca9789fb3d90d2ef9901d59dbd093f7b4abf16",
+      "branch": "release/1.5.0",
+      "commit": "7d16f0cce2624b30b8880b0fc9611e8d4a8773c8",
       "files": [
         "CatPawNative/Sources/DesignSystem/Theme/CatPawColorTokens.swift",
         "CatPawNative/Sources/DesignSystem/Theme/CatPawAppTheme.swift",
@@ -40,7 +40,7 @@ window.CatpawDesignCatalog = {
     "light": {
       "sidebar": "#f5f5f7",
       "conversation": "#ffffff",
-      "page": "#fcfcfc",
+      "page": "#f5f5f7",
       "surfaceRaised": "#ffffff",
       "surfaceSunken": "#f8f8fa",
       "sheet": "#ffffff",

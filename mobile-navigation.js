@@ -63,7 +63,7 @@
       if(new Date(at)>new Date())continue;
       dates.push(at);
     }
-    const runs=dates.reverse().map((at,index)=>{const [summary,items]=executionResult(task,index);return {id:task.id+'-'+at,at,prompt:task.description,summary,items};});
+    const runs=dates.reverse().map((at,index)=>{const [summary,items]=executionResult(task,index);return {id:task.id+'-'+at,at,prompt:task.description,summary,items,unread:dates.length>=2&&index===dates.length-2};});
     taskRuns.set(task.id,runs);return runs;
   }
   function openTaskConversation(task){
@@ -241,7 +241,7 @@
       }
       if(action==='run'){
         const runs=runsFor(task),[summary,items]=executionResult(task,runs.length);
-        const run={id:task.id+'-manual-'+Date.now(),at:new Date().toISOString(),prompt:task.description,summary,items,manual:true};
+        const run={id:task.id+'-manual-'+Date.now(),at:new Date().toISOString(),prompt:task.description,summary,items,manual:true,unread:true};
         runs.push(run);
         window.toast('已模拟运行，可在运行记录中查看');
         trigger.focus({preventScroll:true});

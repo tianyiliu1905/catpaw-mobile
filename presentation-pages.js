@@ -17,6 +17,12 @@
   nav.className = 'presentation-nav';
   nav.innerHTML = `<a class="presentation-brand" href="index.html">Catpaw Mobile</a><nav aria-label="页面导航"><a href="index.html"${!taskPage&&!systemPage ? ' aria-current="page"' : ''}>设计 Demo</a><a href="interaction-requirements.html"${taskPage ? ' aria-current="page"' : ''}>交互任务</a><a href="design-system.html"${systemPage ? ' aria-current="page"' : ''}>设计系统</a></nav>`;
   document.body.prepend(nav);
+  if (!taskPage && !systemPage && window.CatpawAppearance?.createThemeToggle) {
+    const themeBar = document.createElement('div');
+    themeBar.className = 'demo-theme-toolbar';
+    themeBar.append(window.CatpawAppearance.createThemeToggle());
+    document.body.prepend(themeBar);
+  }
   if (taskPage && !['knowledge','scheduled','expert-team'].includes(params.get('task'))) {
     document.body.classList.add('task-list-page');
     const phone = document.querySelector('#app');
@@ -25,20 +31,19 @@
     const list = document.createElement('main');
     list.className = 'task-index';
     list.innerHTML = `<header class="task-cover"><img src="assets/task-cover.jpg" alt=""><p>Catpaw Mobile</p><h1>交互任务</h1></header><section aria-labelledby="task-list-title"><div class="task-list-heading"><h2 id="task-list-title">任务列表 <span id="task-count"></span></h2><label class="task-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="task-search" placeholder="搜索任务名称" aria-label="搜索任务名称" aria-controls="task-records"></label></div><table aria-labelledby="task-list-title"><colgroup><col><col class="task-status-col"><col class="task-date-col"></colgroup><thead><tr><th scope="col">名称</th><th scope="col">状态</th><th scope="col">时间</th></tr></thead><tbody id="task-records">
-      <tr><td><a class="task-name" href="interaction-requirements.html?task=knowledge&knowledge-mode=icons">添加企业知识</a><p class="task-summary">方案一、二、三 · 交互演示与平铺设计稿</p></td><td><span class="task-status">已有原型</span></td><td><time datetime="2026-11-25">2026.11.25</time></td></tr>
-      <tr><td><a class="task-name" href="interaction-requirements.html?task=scheduled&view=design">定时任务入口调整</a><p class="task-summary">点击卡片编辑任务，在三点菜单中打开最近一次运行的对话。</p></td><td><span class="task-status">已有原型</span></td><td><time datetime="2026-12-08">2026.12.08</time></td></tr>
-      <tr>
-        <td>
-          <a class="task-name" href="interaction-requirements.html?task=expert-team">专家团适配</a>
-          <p class="task-summary">在三里屯选址对话中招募专家，查看协作进度、成员结论与评估报告。</p>
-        </td>
-        <td><span class="task-status">已有原型</span></td>
-        <td><time datetime="2026-12-10">2026.12.10</time></td>
-      </tr>
+      <tr><td><a class="task-name" href="interaction-requirements.html?task=expert-team">专家团适配</a></td><td><span class="task-status">已有原型</span></td><td><time datetime="2026-12-10">2026.12.10</time></td></tr>
+      <tr><td><a class="task-name" href="interaction-requirements.html?task=scheduled&view=design">定时任务入口调整</a></td><td><span class="task-status">已有原型</span></td><td><time datetime="2026-12-08">2026.12.08</time></td></tr>
+      <tr><td><a class="task-name" href="interaction-requirements.html?task=knowledge&knowledge-mode=icons">添加企业知识</a></td><td><span class="task-status">已有原型</span></td><td><time datetime="2026-11-25">2026.11.25</time></td></tr>
     </tbody></table><p class="task-empty" hidden>未找到匹配的任务</p></section>`;
     document.body.append(list);
     const search = list.querySelector('#task-search');
-    const rows = [...list.querySelectorAll('tbody tr')];
+    const tbody = list.querySelector('#task-records');
+    const rows = [...tbody.querySelectorAll('tr')].sort((a, b) => {
+      const timeA = a.querySelector('time')?.getAttribute('datetime') || '';
+      const timeB = b.querySelector('time')?.getAttribute('datetime') || '';
+      return timeB.localeCompare(timeA);
+    });
+    rows.forEach(row => tbody.append(row));
     const filter = () => {
       let visible=0;
       rows.forEach(row=>{row.hidden=!row.textContent.includes(search.value.trim());if(!row.hidden)visible++;});

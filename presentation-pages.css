@@ -72,3 +72,24 @@ body.scheduled-task-review-page { display:block;height:auto;min-height:100dvh; }
 @media(max-width:650px) { .scheduled-review-summary { grid-template-columns:1fr;gap:16px; }.scheduled-review-gallery .review-steps { grid-template-columns:1fr; } }
 
 .review-step figcaption .review-native-note { color:var(--demo-annotation-orange); }
+
+.review-toolbar-actions { display:inline-flex;align-items:center;gap:10px;margin-left:auto;flex:none; }
+.review-toolbar-actions .review-tabs { margin-left:0; }
+.demo-theme-toolbar { position:fixed;top:56px;left:0;right:0;z-index:100;height:56px;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;pointer-events:none; }
+.demo-theme-toolbar .demo-theme-switch { pointer-events:auto; }
+.demo-theme-switch { display:inline-flex;align-items:center;gap:2px;height:36px;padding:3px;border-radius:var(--radius-pill);background:var(--cp-fill);flex:none; }
+.demo-theme-switch button { display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--cp-tertiary);font-size:13px;line-height:1;font-weight:var(--weight-body);cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease,box-shadow .15s ease; }
+.demo-theme-switch button svg { width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none; }
+.demo-theme-switch button:hover { color:var(--cp-primary); }
+.demo-theme-switch button[aria-pressed="true"] { background:var(--cp-surface-raised);color:var(--cp-primary);font-weight:var(--weight-emphasis);box-shadow:0 1px 3px rgba(0,0,0,.1); }
+:root[data-theme="dark"] .demo-theme-switch button[aria-pressed="true"] { box-shadow:0 1px 4px rgba(0,0,0,.45); }
+.demo-theme-switch button:focus-visible { outline:2px solid var(--cp-accent);outline-offset:1px; }
+@media(max-width:599px) {
+  .review-toolbar-actions { gap:6px; }
+  .demo-theme-toolbar { padding:0 12px;height:44px; }
+  .has-presentation-nav:not(.has-design-review) body[data-page="design-demo"] { padding-top:100px; }
+  .has-presentation-nav:not(.has-design-review) body[data-page="design-demo"] .phone { height:calc(100dvh - 100px); }
+  .demo-theme-switch { height:32px;padding:2px; }
+  .demo-theme-switch button { height:28px;padding:0 8px;font-size:12px;gap:4px; }
+  .demo-theme-switch button svg { width:13px;height:13px; }
+}

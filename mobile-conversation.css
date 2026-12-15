@@ -224,6 +224,19 @@
 .run-history-sheet .sheet-handle { min-height:5px;background:var(--cp-disabled-navigation-foreground); }
 .run-history-sheet #sheet-content { display:flex;flex-direction:column;overflow:hidden; }
 .run-history-sheet .sheet-title { flex:none;margin-bottom:var(--space-3); }
+.run-history-list { min-height:0;overflow-y:auto;overscroll-behavior:contain; }
+.run-history-sheet .run-history-list { scrollbar-width:none; }
+.run-history-sheet .run-history-list::-webkit-scrollbar { display:none; }
+.run-history-row { display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:12px 0;text-align:left;background:transparent;color:var(--cp-primary);border-bottom:1px solid var(--cp-control-glass-stroke);font-size:15px;line-height:22px; }
+.run-history-row:last-child { border-bottom:0; }
+.run-history-sheet .run-history-row { padding-inline-start:2px; }
+.run-history-row>span:first-child { display:flex;flex-direction:column;gap:4px;flex:1;min-width:0; }
+.run-history-row time { font-size:var(--cp-type-body-large-size);line-height:var(--cp-type-body-large-line); }
+.run-history-row > svg { color:var(--cp-tertiary);opacity:.65; }
+.run-history-row svg { width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+.run-history-current { flex:none;color:var(--cp-disabled-navigation-foreground);font-size:var(--cp-type-body-medium-size);line-height:var(--cp-type-body-medium-line); }
+.run-history-unread { display:inline-block;width:8px;height:8px;flex:0 0 auto;margin-inline-end:5px;border-radius:50%;background:var(--cp-online); }
+.run-history-row:focus-visible { outline:2px solid var(--cp-activity);outline-offset:-2px; }
 .conversation-records { min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none; }
 .conversation-record { display:flex;flex-direction:column;gap:6px;width:100%;padding:14px 0;text-align:left;background:transparent;color:var(--cp-primary);font:inherit;border-bottom:1px solid var(--cp-control-glass-stroke); }
 .conversation-record small { color:var(--cp-secondary);font-size:14px;line-height:20px; }

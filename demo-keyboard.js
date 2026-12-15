@@ -13,7 +13,13 @@
   let opened = false;
   let movement;
   let keyboardMovement;
-  window.CatpawDemoKeyboard = { setOpen, dismiss };
+  window.CatpawDemoKeyboard = { setOpen, dismiss, registerInput };
+  function registerInput(input) {
+    if (!input || inputs.includes(input)) return;
+    inputs.push(input);
+    input.addEventListener('focus', () => setOpen(true));
+    input.addEventListener('click', () => setOpen(true));
+  }
   const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
 
   function sizeKeyboard() {
@@ -79,7 +85,7 @@
   canvas.addEventListener('pointerdown', event => event.preventDefault());
   document.addEventListener('pointerdown', event => {
     if (!opened) return;
-    if (event.target.closest('#chat-form,#editor-layer,#demo-keyboard')) return;
+    if (event.target.closest('#chat-form,#editor-layer,#demo-keyboard,.expert-market-search')) return;
     dismiss(Boolean(event.target.closest('button')));
   }, true);
   document.addEventListener('focusin', event => {
