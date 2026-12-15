@@ -1003,7 +1003,10 @@
   padding: 0;
   font-size: 13px;
   line-height: 18px;
-  color: var(--cp-secondary);
+  color: #a6a6a6;
+}
+:root[data-theme="dark"] .expert-detail-toggle {
+  color: rgba(255, 255, 255, 0.28);
 }
 .expert-detail-toggle[hidden] {
   display: none;
@@ -1120,9 +1123,6 @@
 .expert-detail-member-desc.is-clamped {
   max-height: 40px;
   overflow: hidden;
-}
-.expert-detail-member-copy .expert-detail-toggle {
-  color: var(--market-muted-text);
 }
 .expert-detail-member-copy .expert-detail-toggle[aria-expanded="false"] {
   height: 20px;
