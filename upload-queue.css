@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light;
+  --ring-size: 20px;
+  --ring-track: color-mix(in srgb, var(--cp-primary) 15%, transparent);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--cp-primary);
+  background: var(--cp-page);
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, a { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--cp-activity); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.upload-review { width: min(100%, 760px); margin: 0 auto; padding: 32px 24px 48px; }
+.review-intro a { color: var(--cp-secondary); font-size: 14px; text-decoration: none; }
+.review-intro h1 { margin: 20px 0 6px; font-size: 28px; line-height: 1.3; }
+.review-intro p, .review-note p { margin: 0; color: var(--cp-secondary); font-size: 15px; line-height: 1.6; }
+.review-stage { margin-top: 24px; padding: 24px; border: 1px solid var(--cp-divider); border-radius: 24px; background: var(--cp-surface-sunken); }
+.upload-card { overflow: hidden; border-radius: 18px; background: var(--cp-surface-raised); box-shadow: 0 8px 24px var(--cp-shadow); }
+.queue-header, .queue-summary, .queue-row { display: flex; align-items: center; }
+.queue-header { justify-content: space-between; gap: 8px; min-height: 56px; padding: 8px 16px; }
+.queue-header h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.queue-actions { display: flex; gap: 4px; }
+.queue-actions button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; color: var(--cp-secondary); background: transparent; }
+.queue-actions svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.queue-summary { min-height: 40px; gap: 8px; justify-content: space-between; padding: 8px 16px; background: var(--cp-online-fill); color: var(--cp-secondary); font-size: 14px; }
+.queue-summary button, .review-controls button, #reopen { border: 0; background: transparent; color: var(--cp-primary); font-weight: 600; }
+.queue-summary button { min-height: 32px; padding: 0 4px; white-space: nowrap; }
+.queue-list { list-style: none; padding: 0; margin: 0; }
+.queue-row { min-height: 68px; gap: 12px; padding: 10px 16px; }
+.queue-row + .queue-row { border-top: 1px solid var(--cp-divider); }
+.file-icon { width: 24px; height: 28px; flex: none; }
+.file-copy { flex: 1; min-width: 0; }
+.file-name { display: block; font-size: 16px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
+.file-status { display: block; margin-top: 2px; color: var(--cp-secondary); font-size: 14px; line-height: 20px; }
+.file-indicator { display: flex; align-items: center; gap: 8px; flex: none; color: var(--cp-secondary); font-size: 14px; font-variant-numeric: tabular-nums; }
+/* Both progress modes use the same SVG geometry and stroke. */
+.progress-ring { display: block; flex: none; width: var(--ring-size); height: var(--ring-size); overflow: visible; }
+.ring-track, .ring-value { fill: none; stroke-width: 3; }
+.ring-track { stroke: var(--ring-track); }
+.ring-value { stroke: var(--cp-online); }
+.progress-ring.waiting { animation: ring-spin 1s linear infinite; }
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+.queue-row[data-state="canceled"] .file-copy { opacity: .65; }
+.review-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.review-controls button, #reopen { min-height: 40px; padding: 8px 14px; border: 1px solid var(--cp-divider); border-radius: 999px; background: var(--cp-surface-raised); font-size: 14px; }
+.review-controls button:disabled { opacity: .5; cursor: default; }
+.review-note { margin-top: 24px; }
+.review-note h2 { margin: 0 0 6px; font-size: 16px; }
+@media (max-width: 480px) {
+  .upload-review { padding: 20px 12px 32px; }
+  .review-stage { padding: 10px; }
+  .queue-row { gap: 8px; padding: 10px 12px; }
+  .file-name { font-size: 15px; }
+  .file-indicator { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-ring.waiting { animation: none; }
+}

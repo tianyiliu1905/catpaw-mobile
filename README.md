@@ -7,6 +7,7 @@ A buildless mobile design prototype using HTML, CSS, and JavaScript. Product UI 
 - `index.html`: the general **设计 Demo**, with the mobile conversation UI and its working controls.
 - `interaction-requirements.html`: the **交互任务** index, following the desktop task-list presentation. Search the list to open a task prototype.
 - `interaction-requirements.html?task=knowledge&knowledge-mode=icons`: the knowledge task, initially showing **方案三**.
+- `upload-queue.html`: interactive review of mixed WeCom and local uploads. Both rings share the same size and stroke. Use **模拟等待 30 秒** to see the message for a delayed WeCom result.
 - Add `&view=design` to open the task's flat design sheets directly.
 
 The task detail retains **交互演示 / 设计稿**, all three schemes, nine step images per scheme, image enlargement, and interaction annotations. The orange note beneath step 04 reads **标注：高度和上一级面板一致。** The general demo does not show task-specific scheme controls or annotations.

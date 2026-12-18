@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>上传队列 · Catpaw Mobile</title>
+  <link rel="stylesheet" href="design-tokens.css?v=20261218">
+  <link rel="stylesheet" href="upload-queue.css?v=20261218">
+  <script src="upload-queue.js?v=20261218" defer></script>
+</head>
+<body>
+  <main class="upload-review">
+    <header class="review-intro">
+      <a href="index.html">返回设计 Demo</a>
+      <h1>上传队列</h1>
+      <p>企微与本地文件同时上传时的状态示意。企微不提供进度时，显示等待状态和已等待时间。</p>
+    </header>
+    <section class="review-stage" aria-label="上传队列示例">
+      <article class="upload-card">
+        <header class="queue-header">
+          <h2 id="queue-title">上传中 1/4</h2>
+          <div class="queue-actions">
+            <button type="button" id="collapse" aria-label="收起上传队列" aria-expanded="true" aria-controls="queue-body"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button type="button" id="close" aria-label="关闭上传队列"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+        </header>
+        <div id="queue-body">
+          <div class="queue-summary"><span id="summary" role="status" aria-live="polite">正在上传</span><button type="button" id="cancel">全部取消上传</button></div>
+          <ul class="queue-list" id="queue-list"></ul>
+        </div>
+      </article>
+      <button type="button" id="reopen" hidden>打开上传队列</button>
+    </section>
+    <div class="review-controls" aria-label="示例控制">
+      <button type="button" id="reset">重新演示</button>
+      <button type="button" id="long-wait">模拟等待 30 秒</button>
+      <button type="button" id="finish">模拟企微返回结果</button>
+    </div>
+    <aside class="review-note">
+      <h2>状态规则</h2>
+      <p>本地文件显示已上传字节和百分比。企微使用同尺寸、同线宽的旋转环，超过 10 秒显示等待时间；30 秒后提示尚未返回结果，并保留取消入口。示例使用模拟数据。</p>
+    </aside>
+  </main>
+</body>
+</html>
