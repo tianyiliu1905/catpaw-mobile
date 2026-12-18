@@ -119,14 +119,16 @@
 .team-table-wrap tbody :is(th,td) { border-top:1px solid var(--cp-divider); }
 .team-table-wrap tr > * + * { border-inline-start:1px solid var(--cp-divider); }
 .team-table-wrap tbody tr:nth-child(even) { background:var(--cp-faint-fill); }
-.team-meta { justify-content:flex-start;gap:var(--reply-action-gap);padding-top:8px; }
+.team-meta { justify-content:flex-start;gap:var(--reply-action-gap);padding-top:12px; }
 .team-meta .reply-actions { margin:0;padding:0; }
 .team-meta button img { opacity:1;filter:url(#team-reply-icon-color); }
 #team-reply-icon-color feFlood { flood-color:var(--cp-chat-action); }
 .team-meta>button { gap:4px;min-height:44px;padding:0;color:var(--cp-chat-action);font-size:var(--cp-type-body-medium-size);line-height:var(--cp-type-body-medium-line);font-variant-numeric:tabular-nums; }
 /* In a 24-unit viewBox, the coin fills 19 units vertically and the reply glyphs fill 21.5. */
 .team-meta>button img { display:block;flex:none;width:calc(var(--reply-action-icon-size) * 21.5 / 19);height:auto; }
-.team-replay { min-height:36px;padding:0 12px;border-radius:var(--radius-pill);background:var(--cp-fill);font-size:13px;color:var(--cp-secondary);text-decoration:none;display:inline-flex;align-items:center; }
+.team-replay { height:36px;padding:0 14px;border-radius:var(--radius-pill);background:var(--cp-fill);font-size:13px;line-height:1;color:var(--cp-secondary);text-decoration:none;display:inline-flex;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.05);transition:color .15s ease,box-shadow .15s ease; }
+.team-replay:hover { color:var(--cp-primary); }
+:root[data-theme="dark"] .team-replay { box-shadow:0 4px 14px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.28); }
 
 .modal-layer:has(.team-sheet)>.backdrop { background:color-mix(in srgb,var(--cp-scrim) 65%,transparent); }
 .sheet.team-sheet {

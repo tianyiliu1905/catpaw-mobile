@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>交互任务 · Catpaw Mobile</title>
-  <link rel="stylesheet" href="design-tokens.css?v=20261215-dark-mode">
-  <link rel="stylesheet" href="styles.css?v=20261207-weight450">
-  <link rel="stylesheet" href="mobile-conversation.css?v=20261214-run-history-unread">
+  <link rel="stylesheet" href="design-tokens.css?v=20261216-scheduled-meta-15">
+  <link rel="stylesheet" href="styles.css?v=20261216-native-action-sheet">
+  <link rel="stylesheet" href="mobile-conversation.css?v=20261216-detail-spacing">
   <link rel="stylesheet" href="knowledge-picker.css?v=20261207-weight450">
   <link rel="stylesheet" href="vendor/ios-kit/keyboard.css">
   <link rel="stylesheet" href="demo-keyboard.css?v=20261215-search-kbd">
-  <link rel="stylesheet" href="design-review.css?v=20261215-dark-mode">
-  <link rel="stylesheet" href="presentation-pages.css?v=20261215-dark-mode">
-  <link rel="stylesheet" href="mobile-navigation.css?v=20261215-no-shift">
+  <link rel="stylesheet" href="design-review.css?v=20261216-toolbar-capsule">
+  <link rel="stylesheet" href="presentation-pages.css?v=20261216-toolbar-capsule">
+  <link rel="stylesheet" href="mobile-navigation.css?v=20261216-scheduled-meta-15">
   <link rel="stylesheet" href="design-system/components.css?v=20261211-shadow-soft">
-  <link rel="stylesheet" href="expert-team.css?v=20261215-run-meta-737373">
+  <link rel="stylesheet" href="expert-team.css?v=20261216-toolbar-capsule">
   <link rel="stylesheet" href="expert-market.css?v=20261215-expand-disabled">
   <script src="design-system/appearance.js?v=20261215-dark-mode"></script>
-  <link rel="stylesheet" href="run-history-variants.css?v=20261214-run-history-unread">
+  <link rel="stylesheet" href="run-history-variants.css?v=20261216-modal-above-page">
 </head>
 <body data-page="interaction-tasks">
   <svg class="svg-library" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -69,7 +69,7 @@
     <symbol id="sidebar-connector" viewBox="0 0 24 24"><path d="m14 3-2-.8-2 5.5a4.5 4.5 0 0 0 8.4 3.1l2-5.5-2-.7M13.5 14v3a4 4 0 0 1-8 0v-5"/><circle cx="5.5" cy="9.5" r="2.2"/></symbol>
     <symbol id="sidebar-collapse" viewBox="0 0 24 24"><path d="m6 4 6 6 6-6M6 20l6-6 6 6"/></symbol>
     <symbol id="sidebar-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
-    <symbol id="schedule-folder" viewBox="0 0 24 24"><path d="M3 9V6.5A2.5 2.5 0 0 1 5.5 4H9l3 3h6a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9h18"/></symbol>
+    <symbol id="schedule-folder" viewBox="0 0 24 24"><path d="M1.875 11.625V12C1.875 16.2426 1.875 18.364 3.19302 19.682C4.51104 21 6.63236 21 10.875 21H13.125C17.3676 21 19.489 21 20.807 19.682C22.125 18.364 22.125 16.2426 22.125 12V11.625M1.875 11.625V8.43125C1.875 6.86708 1.875 6.085 2.06735 5.44842C2.50306 4.00641 3.63141 2.87806 5.07342 2.44235C5.71 2.25 6.49208 2.25 8.05625 2.25H9.375C10.7673 2.25 12.0538 2.99279 12.75 4.19856C13.4462 5.40433 14.7327 6.14711 16.125 6.14711H17.7038C19.0277 6.14711 19.6896 6.14711 20.2156 6.35237C20.9969 6.65725 21.6149 7.27524 21.9197 8.05651C22.125 8.5825 22.125 9.24442 22.125 10.5683V11.625M1.875 11.625H22.125"/></symbol>
     <symbol id="sidebar-folder-add" viewBox="0 0 24 24"><path d="M3 10V6.5A3 3 0 0 1 6 3.5h3l3 3H18a3 3 0 0 1 3 3V11H3v5a3 3 0 0 0 3 3h6M18 15v7M14.5 18.5h7"/></symbol>
     <symbol id="task-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" transform="matrix(0.02518891687657431 0 0 -0.02518891687657431 -0.8967254408060454 24.896725440806044)" d="M 512 909 C 584 909 650.67 891 712 855 C 772 819.67 819.33 772 854 712 C 890.67 650.67 909 584 909 512 C 909 440 890.67 373.33 854 312 C 819.33 252 772 204.33 712 169 C 650.67 133 584 115 512 115 C 440 115 373 133 311 169 C 251.67 204.33 204.33 252 169 312 C 133 373.33 115 440 115 512 C 115 584 133 650.67 169 712 C 204.33 772 252 819.67 312 855 C 373.33 891 440 909 512 909 Z M 512 841 C 453.33 841 398.5 826.17 347.5 796.5 C 296.5 766.83 256.33 726.67 227 676 C 197.67 625.33 183 570.67 183 512 C 183 453.33 197.67 398.5 227 347.5 C 256.33 296.5 296.5 256.33 347.5 227 C 398.5 197.67 453.5 183 512.5 183 C 571.5 183 626.67 198 678 228 C 727.33 257.33 766.67 296.67 796 346 C 825.33 397.33 840 452.67 840 512 C 840 571.33 825.33 626.67 796 678 C 766.67 727.33 727.33 766.67 678 796 C 626.67 826 571.33 841 512 841 Z M 597 674 C 618.33 674 636.5 666.5 651.5 651.5 C 666.5 636.5 674 618.33 674 597 L 674 427 C 674 405.67 666.5 387.5 651.5 372.5 C 636.5 357.5 618.33 350 597 350 L 426 350 C 405.33 350 387.5 357.5 372.5 372.5 C 357.5 387.5 350 405.67 350 427 L 350 597 C 350 618.33 357.5 636.5 372.5 651.5 C 387.5 666.5 405.33 674 426 674 Z M 426 606 C 424 606 422.17 605.17 420.5 603.5 C 418.83 601.83 418 599.67 418 597 L 418 427 C 418 424.33 418.83 422.17 420.5 420.5 C 422.17 418.83 424 418 426 418 L 597 418 C 599.67 418 601.83 418.83 603.5 420.5 C 605.17 422.17 606 424.33 606 427 L 606 597 C 606 599.67 605.17 601.83 603.5 603.5 C 601.83 605.17 599.67 606 597 606 Z"/></symbol>
 <symbol id="task-resume" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" transform="matrix(0.0234192037470726 0 0 -0.0234192037470726 0.009367681498828828 23.99063231850117)" d="M 814 814 C 853.33 774.67 883.67 729.33 905 678 C 927.67 625.33 939 570 939 512 C 939 454 927.67 398.67 905 346 C 883.67 294.67 853.33 249.33 814 210 C 774.67 170.67 729.33 140.33 678 119 C 624.67 96.33 569.33 85 512 85 C 454.67 85 399.33 96.33 346 119 C 294.67 140.33 249.33 170.67 210 210 C 170.67 249.33 140.33 294.67 119 346 C 96.33 399.33 85 454.83 85 512.5 C 85 570.17 96.33 625.33 119 678 C 140.33 729.33 170.67 774.67 210 814 C 249.33 853.33 294.67 883.67 346 905 C 399.33 927.67 454.83 939 512.5 939 C 570.17 939 625.33 927.67 678 905 C 729.33 883.67 774.67 853.33 814 814 Z M 256 768 C 222 734.67 196 696.33 178 653 C 158.67 608.33 149 561.33 149 512 C 149 462.67 158.67 415.67 178 371 C 196 327.67 221.83 289.17 255.5 255.5 C 289.17 221.83 327.67 196 371 178 C 415.67 158.67 462.67 149 512 149 C 561.33 149 608.33 158.67 653 178 C 696.33 196 734.83 221.83 768.5 255.5 C 802.17 289.17 828 327.67 846 371 C 865.33 415.67 875 462.67 875 512 C 875 561.33 865.33 608.33 846 653 C 828 696.33 802.17 734.83 768.5 768.5 C 734.83 802.17 696.33 828 653 846 C 608.33 865.33 561.33 875 512 875 C 462.67 875 415.67 865.33 371 846 C 327.67 828 289.33 802 256 768 Z M 427 400 L 427 624 C 427 632.67 430.5 639 437.5 643 C 444.5 647 451.67 647 459 643 L 651 530 C 658.33 526 662 520 662 512 C 662 504 658.33 498 651 494 L 459 381 C 451.67 377 444.5 377 437.5 381 C 430.5 385 427 391.33 427 400 Z"/></symbol>
@@ -116,18 +116,18 @@
     <div class="toast" id="toast" role="status" hidden></div>
     <input type="file" id="file-input" hidden multiple><input type="file" id="photo-input" accept="image/*" hidden multiple><input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
   </main>
-  <script src="app.js?v=20261215-await-approval"></script>
+  <script src="app.js?v=20261216-native-action-sheet"></script>
   <script src="scheduled-templates.js?v=20261208-ios-glyphs"></script>
-  <script src="mobile-navigation.js?v=20261214-run-history-unread"></script>
+  <script src="mobile-navigation.js?v=20261216-run-summary-expand"></script>
   <script src="knowledge-picker.js?v=20261208-default-scheme3"></script>
   <script src="vendor/ios-kit/keyboard.js"></script>
   <script src="demo-keyboard.js?v=20261215-search-kbd"></script>
   <script src="vendor/html-to-image/html-to-image.js"></script>
   <script src="presentation-pages.js?v=20261215-dark-mode"></script>
-  <script src="run-history-variants.js?v=20261214-run-history-unread"></script>
+  <script src="run-history-variants.js?v=20261216-session-detail-sheet"></script>
   <script src="scheduled-review.js?v=20261215-dark-mode"></script>
   <script src="design-review.js?v=20261215-dark-mode"></script>
   <script src="expert-team.js?v=20261215-hide-lead-picker"></script>
-  <script src="expert-market.js?v=20261215-inline-expand"></script>
+  <script src="expert-market.js?v=20261216-native-alert"></script>
 </body>
 </html>

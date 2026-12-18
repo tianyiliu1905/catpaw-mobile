@@ -501,22 +501,19 @@
     }
     if (action === 'uninstall') {
       const kind = item.type === 'team' ? '专家团' : '专家';
-      showSheet(
-        `<h2 class="sheet-title" id="sheet-title">卸载${kind}</h2>` +
-        `<p class="sheet-note">卸载“${escapeChatText(item.name)}”后将从「我的」移除，可随时重新安装。</p>` +
-        `<button type="button" class="action-row delete" id="confirm-uninstall-expert">卸载</button>` +
-        `<button type="button" class="action-row" id="cancel-uninstall-expert">取消</button>`,
-        'conversation-options-sheet'
-      );
-      $('#cancel-uninstall-expert').onclick = closeSheet;
-      $('#confirm-uninstall-expert').onclick = () => {
-        installed.delete(item.name);
-        disabled.delete(item.name);
-        render();
-        closeSheet();
-        closeDetail();
-        if (typeof toast === 'function') toast(`已卸载「${item.name}」`);
-      };
+      window.showConfirmDialog({
+        title: `卸载${kind}`,
+        message: `卸载“${item.name}”后将从「我的」移除，可随时重新安装。`,
+        confirmLabel: '卸载',
+        onConfirm: () => {
+          installed.delete(item.name);
+          disabled.delete(item.name);
+          render();
+          closeSheet();
+          closeDetail();
+          if (typeof toast === 'function') toast(`已卸载「${item.name}」`);
+        }
+      });
     }
   }
 

@@ -62,10 +62,13 @@ function showSheet(html, type = '') {
   layer.classList.remove('closing');
   layer.hidden = false;
   sheet.className = `sheet ${type}`;
+  const isAlert = type.split(' ').includes('native-alert-dialog');
+  sheet.setAttribute('role', isAlert ? 'alertdialog' : 'dialog');
+  sheet.title = isAlert ? '保持ios/安卓原生' : '';
   const hasReviewControls = type.startsWith('team-sheet') && document.body.classList.contains('team-review-page');
   sheet.setAttribute('aria-modal', String(!hasReviewControls));
   if (!type.split(' ').includes('knowledge-sheet')) $('#knowledge-trigger').setAttribute('aria-expanded', 'false');
-  $('#sheet-handle').hidden = ['knowledge-sheet','skills-sheet','experts-sheet','commands-sheet','add-sheet'].includes(type.split(' ')[0]);
+  $('#sheet-handle').hidden = ['knowledge-sheet','skills-sheet','experts-sheet','commands-sheet','add-sheet','native-alert-dialog'].includes(type.split(' ')[0]);
   content.innerHTML = html;
   $('#app-surface').inert = true;
   document.querySelectorAll('#scheduled-page:not([hidden]), .expert-market-page:not([hidden])').forEach(page => page.inert = true);
@@ -86,6 +89,24 @@ function closeSheet() {
     if (sheet.contains(document.activeElement) || document.activeElement === document.body) lastFocus?.focus({ preventScroll: true });
   }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
 }
+function showConfirmDialog({ title, message = '', confirmLabel = '删除', cancelLabel = '取消', onConfirm }) {
+  showSheet(
+    `<div class="native-action-group">` +
+      `<div class="native-alert-body">` +
+        `<h2 class="native-alert-title" id="sheet-title">${escapeChatText(title)}</h2>` +
+        (message ? `<p class="native-alert-message">${escapeChatText(message)}</p>` : '') +
+      `</div>` +
+      `<button type="button" class="native-alert-btn destructive" id="confirm-dialog-confirm">${escapeChatText(confirmLabel)}</button>` +
+    `</div>` +
+    `<div class="native-action-cancel-group">` +
+      `<button type="button" class="native-alert-btn cancel" id="confirm-dialog-cancel">${escapeChatText(cancelLabel)}</button>` +
+    `</div>`,
+    'native-alert-dialog'
+  );
+  $('#confirm-dialog-cancel').onclick = closeSheet;
+  $('#confirm-dialog-confirm').onclick = () => onConfirm?.();
+}
+window.showConfirmDialog = showConfirmDialog;
 function toast(message) {
   clearTimeout(toastTimer);
   $('#toast').textContent = message;
@@ -521,8 +542,13 @@ const scheduledRunTime = new Intl.DateTimeFormat('zh-CN', {
   timeZone:'Asia/Shanghai', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false
 });
 function formatScheduledRunTime(at) { return scheduledRunTime.format(new Date(at)); }
+function scheduledRunItemMarkup(item) {
+  const match = String(item).match(/^([^：:]+)[：:]\s*(.+)$/);
+  if (!match) return `<p>${escapeChatText(item)}</p>`;
+  return `<div class="scheduled-run-item"><h4>${escapeChatText(match[1])}</h4><p>${escapeChatText(match[2])}</p></div>`;
+}
 function scheduledRunMarkup(task, run, feedback) {
-  return `<section class="scheduled-run" data-run-id="${escapeChatText(run.id)}"><div class="scheduled-run-divider"><time datetime="${escapeChatText(run.at)}">${formatScheduledRunTime(run.at)}</time></div><div class="message user">${escapeChatText(run.prompt || task.description)}</div><div class="message assistant"><article class="answer-body"><p>${escapeChatText(run.summary)}</p><ul>${run.items.map(item=>`<li>${escapeChatText(item)}</li>`).join('')}</ul></article>${replyActions(feedback)}</div></section>`;
+  return `<section class="scheduled-run" data-run-id="${escapeChatText(run.id)}"><div class="scheduled-run-divider"><time datetime="${escapeChatText(run.at)}">${formatScheduledRunTime(run.at)}</time></div><div class="message user">${escapeChatText(run.prompt || task.description)}</div><div class="message assistant"><article class="answer-body"><p>${escapeChatText(run.summary)}</p>${run.items.map(scheduledRunItemMarkup).join('')}</article>${replyActions(feedback)}</div></section>`;
 }
 function registerTaskConversation(task, runs, onBack) {
   const existing = [...scheduledConversations.values()].find(record => record.task.id === task.id);
@@ -553,11 +579,24 @@ window.CatpawTaskConversation={
   runs(){
     return (scheduledConversations.get(activeChat)?.runs || []).slice().reverse();
   },
+  get currentTask(){
+    return scheduledConversations.get(activeChat)?.task;
+  },
   get currentTaskId(){
     return scheduledConversations.get(activeChat)?.task.id;
   },
   get currentRunId(){
     return scheduledConversations.get(activeChat)?.selectedRunId;
+  },
+  deleteRun(id){
+    const record=scheduledConversations.get(activeChat);
+    if(!record)return false;
+    const index=record.runs.findIndex(item=>item.id===id);
+    if(index===-1)return false;
+    record.runs.splice(index,1);
+    record.feedback.delete(id);
+    if(record.selectedRunId===id)this.selectRun(record.runs.at(-1)?.id);
+    return true;
   },
   selectRun(id){
     const record=scheduledConversations.get(activeChat);
@@ -570,22 +609,66 @@ window.CatpawTaskConversation={
     conversation.scrollTop=0;
     updateConversationHeader();
   },
-  renderRunHistoryRows(items, { currentRunId = this.currentRunId, showSummary = false, summaryFor } = {}) {
+  renderRunHistoryRows(items, { currentRunId = this.currentRunId, showSummary = false, showCurrentLabel = true, summaryFor } = {}) {
     return items.map((run, index) => {
       const current = run.id === currentRunId;
       const summary = showSummary
         ? `<small>${escapeChatText(summaryFor ? summaryFor(run) : (run.summary || '查看运行结果'))}</small>`
         : '';
-      const trailing = current
+      const trailing = current && showCurrentLabel
         ? '<small class="run-history-current" aria-hidden="true">当前</small>'
-        : run.unread
+        : !current && run.unread
           ? '<span class="run-history-unread" role="img" aria-label="未读"></span>'
           : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+      if (showSummary) {
+        const summaryText = escapeChatText(summaryFor ? summaryFor(run) : (run.summary || '查看运行结果'));
+        const chevronDown = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
+        const dots = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M7 12C7 13.1046 6.10457 14 5 14C3.89543 14 3 13.1046 3 12C3 10.8954 3.89543 10 5 10C6.10457 10 7 10.8954 7 12Z"/><path d="M14 12C14 13.1046 13.1046 14 12 14C10.8954 14 10 13.1046 10 12C10 10.8954 10.8954 10 12 10C13.1046 10 14 10.8954 14 12Z"/><path d="M21 12C21 13.1046 20.1046 14 19 14C17.8954 14 17 13.1046 17 12C17 10.8954 17.8954 10 19 10C20.1046 10 21 10.8954 21 12Z"/></svg>';
+        const unreadDot = !current && run.unread ? '<span class="run-history-unread" role="img" aria-label="未读"></span>' : '';
+        return `<article class="run-history-row" data-history-run="${index}" tabindex="0" role="button"${current ? ' aria-current="true"' : ''}>
+          <span class="run-history-row-head"><time datetime="${escapeChatText(run.at)}">${escapeChatText(formatScheduledRunTime(run.at))}</time><span class="run-history-row-actions">${unreadDot}<button type="button" class="run-history-row-more" data-run-more="${index}" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false">${dots}</button></span></span>
+          <div class="run-history-expandable">
+            <p class="run-history-summary is-clamped">${summaryText}</p>
+            <button type="button" class="run-history-toggle" data-run-toggle aria-expanded="false" hidden><span>展开</span>${chevronDown}</button>
+          </div>
+        </article>`;
+      }
       return `<button type="button" class="run-history-row" data-history-run="${index}"${current ? ' aria-current="true"' : ''}>
         <span><time datetime="${escapeChatText(run.at)}">${escapeChatText(formatScheduledRunTime(run.at))}</time>${summary}</span>
         ${trailing}
       </button>`;
     }).join('') || '<p class="sheet-note">暂无运行记录</p>';
+  },
+  formatFullDateTime(iso){
+    const d=iso?new Date(iso):new Date();
+    const pad=n=>String(n).padStart(2,'0');
+    return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  },
+  sessionIdFor(seed){
+    let h1=0x811c9dc5,h2=0x9e3779b9;
+    const str=String(seed||'default');
+    for(let i=0;i<str.length;i++){
+      const c=str.charCodeAt(i);
+      h1=Math.imul(h1^c,0x01000193)>>>0;
+      h2=Math.imul(h2^(c+i*31),0x85ebca6b)>>>0;
+    }
+    const hex=(n,len)=>n.toString(16).padStart(len,'0').slice(0,len);
+    const h3=Math.imul(h1^0xa5a5a5a5,0x27d4eb2d)>>>0;
+    const h4=Math.imul(h2^0x5a5a5a5a,0x165667b1)>>>0;
+    return `${hex(h1,8)}-${hex(h2>>>16,4)}-4${hex(h2&0x0fff,3)}-${((8+(h3>>>30))&0xf).toString(16)}${hex(h3&0x0fff,3)}-${hex(h3>>>4,4)}${hex(h4,8)}`;
+  },
+  openDetailSheet({ project, createdAt, sessionId } = {}){
+    const id=sessionId||this.sessionIdFor(activeChat);
+    const timeText=this.formatFullDateTime(createdAt);
+    showSheet(
+      `<h2 class="sheet-title" id="sheet-title">会话详情</h2><dl class="conversation-details"><dt>项目</dt><dd>${escapeChatText(project||'默认项目')}</dd><dt>创建时间</dt><dd>${escapeChatText(timeText)}</dd><dt>会话 ID</dt><dd><span class="conversation-id-cell"><span class="conversation-id-text">${escapeChatText(id)}</span><button type="button" class="conversation-id-copy" id="copy-session-id" aria-label="复制会话 ID"><img src="assets/figma/reply-copy-outline.svg" alt=""></button></span></dd></dl>`,
+      'conversation-options-sheet conversation-detail-sheet'
+    );
+    $('#copy-session-id')?.addEventListener('click',event=>{
+      event.stopPropagation();
+      navigator.clipboard?.writeText(id).catch(()=>{});
+      toast('已复制会话 ID');
+    });
   },
   openRunHistorySheet() {
     const runs = this.runs();
@@ -623,20 +706,58 @@ function conversationMenuIcon(name){
     info:'M12 11v6M12 7h.01'
   };
   if(name==='records')return '<img class="task-menu-asset run-history-icon" src="assets/figma/run-history.svg" alt="">';
-  if(name==='delete')return icon('task-delete');
-  if(name==='files')return `<svg aria-hidden="true"><use href="#file" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
-  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" style="stroke:currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${name==='info'?'<circle cx="12" cy="12" r="9"/>':''}<path d="${paths[name]}"/></svg>`;
+  if(name==='run-task')return '<img class="task-menu-asset" src="assets/figma/task-menu/run-now.svg" alt="">';
+  if(name==='pause-task')return '<img class="task-menu-asset" src="assets/figma/task-menu/pause.svg" alt="">';
+  if(name==='resume-task')return '<img class="task-menu-asset" src="assets/figma/task-menu/run.svg" alt="">';
+  if(name==='edit-task')return '<img class="task-menu-asset" src="assets/figma/task-menu/edit.svg" alt="">';
+  if(name==='delete'||name==='delete-run'||name==='delete-task')return '<img class="task-menu-asset" src="assets/figma/task-menu/delete.svg" alt="">';
+  if(name==='files')return `<svg aria-hidden="true"><use href="#file" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" style="stroke:currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${name==='info'?'<circle cx="12" cy="12" r="9"/>':''}<path d="${paths[name]}"/></svg>`;
 }
 function openConversationMenu(){
   if(conversationMenu){closeConversationMenu();return;}
   const trigger=$('#more-button'),host=$('#app-surface');
-  const items=[...(scheduledConversations.has(activeChat)?[['records','运行记录']]:[]),['pin',pinnedChats.has(activeChat)?'取消置顶':'置顶'],['rename','重命名'],['files','文件'],['info','详情'],['delete','删除']];
+  const scheduled=scheduledConversations.get(activeChat);
+  const isScheduledConversation=Boolean(scheduled);
+  const hasScheduledTask=Boolean(scheduled&&window.CatpawScheduled?.hasTask(scheduled.task.id));
+  const isStandalonePage=window.CatpawRunHistoryReview?.variant?.()==='page';
+  const showTaskActionsInMenu=hasScheduledTask&&!isStandalonePage;
+  const items=isScheduledConversation
+    ? (isStandalonePage
+        ? [
+            ['records','定时任务详情'],
+            ['pin',pinnedChats.has(activeChat)?'取消置顶':'置顶'],
+            ['files','文件'],
+            ['info','详情'],
+            ['delete-run','删除']
+          ]
+        : [
+            ['pin',pinnedChats.has(activeChat)?'取消置顶':'置顶'],
+            ['files','文件'],
+            ['info','详情'],
+            ['records','运行记录'],
+            ['delete-run','删除本次记录'],
+            ...(showTaskActionsInMenu?[
+              ['run-task','立即运行'],
+              [scheduled.task.state==='active'?'pause-task':'resume-task',scheduled.task.state==='active'?'暂停':'启用'],
+              ['edit-task','编辑定时任务'],
+              ['delete-task','删除定时任务']
+            ]:[])
+          ])
+    : [['pin',pinnedChats.has(activeChat)?'取消置顶':'置顶'],['rename','重命名'],['files','文件'],['info','详情'],['delete','删除']];
   conversationMenu=document.createElement('div');
   conversationMenu.className='scheduled-task-menu conversation-menu';
   conversationMenu.setAttribute('role','menu');conversationMenu.setAttribute('aria-label','对话选项');
   conversationMenu.title='保持ios/安卓原生';
-  conversationMenu.innerHTML=items.map(([action,label])=>`<button type="button" role="menuitem" data-chat-action="${action}" class="${action==='delete'?'delete':''}">${conversationMenuIcon(action)}<span>${label}</span></button>`).join('');
-  conversationMenu.querySelector('[data-chat-action="records"]')?.after(document.createElement('hr'));
+  conversationMenu.innerHTML=items.map(([action,label])=>`<button type="button" role="menuitem" data-chat-action="${action}" class="${action==='delete'||action==='delete-task'||action==='delete-run'?'delete':''}">${conversationMenuIcon(action)}<span>${label}</span></button>`).join('');
+  if(isScheduledConversation){
+    if(isStandalonePage){
+      conversationMenu.querySelector('[data-chat-action="records"]')?.after(document.createElement('hr'));
+    }else{
+      conversationMenu.querySelector('[data-chat-action="info"]')?.after(document.createElement('hr'));
+      if(showTaskActionsInMenu)conversationMenu.querySelector('[data-chat-action="delete-run"]')?.after(document.createElement('hr'));
+    }
+  }
   window.CatpawRunHistoryReview?.configureMenu(conversationMenu);
   host.append(conversationMenu);
   trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','true');
@@ -660,6 +781,64 @@ function openConversationMenu(){
 function handleConversationAction(action){
   const key=activeChat,title=chatTitles.get(key)||$('.app-header h1').textContent;
   const heading=text=>`<h2 class="sheet-title" id="sheet-title">${text}</h2>`;
+  const scheduled=scheduledConversations.get(key);
+  if(action==='run-task'&&scheduled){
+    if(window.CatpawScheduled?.runTask(scheduled.task.id))toast('已模拟运行，可在运行记录中查看');
+    return;
+  }
+  if((action==='pause-task'||action==='resume-task')&&scheduled){
+    const task=window.CatpawScheduled?.toggleTask(scheduled.task.id);
+    if(task)toast(task.state==='paused'?'已暂停定时任务':'已启用定时任务');
+    return;
+  }
+  if(action==='edit-task'&&scheduled){
+    window.CatpawScheduled?.editTask(scheduled.task.id,()=>{
+      if(activeChat===key)enterConversation();
+      renderHistory();
+      $('#more-button').focus({preventScroll:true});
+    });
+    return;
+  }
+  if(action==='delete-run'&&scheduled){
+    const runId=scheduled.selectedRunId;
+    if(!runId){toast('暂无可删除的运行记录');return;}
+    showConfirmDialog({
+      title:'删除本次记录',
+      message:'删除这条运行记录？定时任务和其他运行记录将保留。',
+      onConfirm:()=>{
+        const index=scheduled.runs.findIndex(item=>item.id===runId);
+        if(index!==-1)scheduled.runs.splice(index,1);
+        scheduled.feedback.delete(runId);
+        window.CatpawTaskConversation.selectRun(scheduled.runs.at(-1)?.id);
+        closeSheet();
+        toast('已删除记录');
+      }
+    });
+    return;
+  }
+  if(action==='delete-task'&&scheduled){
+    showConfirmDialog({
+      title:'删除定时任务',
+      message:`删除“${scheduled.task.title}”？删除后将不再定时执行。`,
+      onConfirm:()=>{
+        window.CatpawScheduled?.deleteTask(scheduled.task.id);
+        newChat();
+        window.CatpawExpertTeam?.forget(key);
+        savedChats.delete(key);
+        scheduledConversations.delete(key);
+        chatTitles.delete(key);
+        chatFiles.delete(key);
+        pinnedChats.delete(key);
+        const index=history.indexOf(key);
+        if(index!==-1)history.splice(index,1);
+        renderHistory();
+        closeSheet();
+        window.CatpawScheduled?.open();
+        toast('已删除定时任务');
+      }
+    });
+    return;
+  }
   if(action==='pin'){
     if(!history.includes(key)&&key)history.unshift(key);
     pinnedChats.has(key)?pinnedChats.delete(key):pinnedChats.add(key);renderHistory();toast(pinnedChats.has(key)?'已置顶对话':'已取消置顶');return;
@@ -679,12 +858,20 @@ function handleConversationAction(action){
   }
   if(action==='info'){
     const task=scheduledConversations.get(key);
-    showSheet(heading('详情')+`<dl class="conversation-details"><dt>对话名称</dt><dd>${escapeChatText(title)}</dd><dt>类型</dt><dd>${task?'定时任务对话':'普通对话'}</dd><dt>工作空间</dt><dd>${escapeChatText(task?.task.project||$('#current-project').textContent)}</dd>${task?`<dt>运行次数</dt><dd>${task.runs.length}</dd>`:''}</dl>`,'conversation-options-sheet');return;
+    const run=task?.runs.find(item=>item.id===task.selectedRunId)||task?.runs.at(-1);
+    window.CatpawTaskConversation.openDetailSheet({
+      project:task?.task.project||$('#current-project').textContent,
+      createdAt:run?.at,
+      sessionId:window.CatpawTaskConversation.sessionIdFor(run?.id||key)
+    });
+    return;
   }
   if(action==='delete'){
-    showSheet(heading('删除对话')+`<p class="sheet-note">删除“${escapeChatText(title)}”的对话记录？${scheduledConversations.has(key)?'定时任务将保留。':''}</p><button type="button" class="action-row delete" id="confirm-delete-chat">删除</button><button type="button" class="action-row" id="cancel-delete-chat">取消</button>`,'conversation-options-sheet');
-    $('#cancel-delete-chat').onclick=closeSheet;
-    $('#confirm-delete-chat').onclick=()=>{newChat();window.CatpawExpertTeam?.forget(key);savedChats.delete(key);scheduledConversations.delete(key);chatTitles.delete(key);chatFiles.delete(key);pinnedChats.delete(key);const index=history.indexOf(key);if(index!==-1)history.splice(index,1);renderHistory();closeSheet();toast('已删除对话');};
+    showConfirmDialog({
+      title:'删除对话',
+      message:`删除“${title}”的对话记录？${scheduledConversations.has(key)?'定时任务将保留。':''}`,
+      onConfirm:()=>{newChat();window.CatpawExpertTeam?.forget(key);savedChats.delete(key);scheduledConversations.delete(key);chatTitles.delete(key);chatFiles.delete(key);pinnedChats.delete(key);const index=history.indexOf(key);if(index!==-1)history.splice(index,1);renderHistory();closeSheet();toast('已删除对话');}
+    });
   }
 }
 document.addEventListener('pointerdown',event=>{if(conversationMenu&&!conversationMenu.contains(event.target)&&!$('#more-button').contains(event.target))closeConversationMenu(false);},true);

@@ -27,7 +27,7 @@
   const root=getComputedStyle(document.documentElement),read=name=>root.getPropertyValue(name).trim();
   $('#card-padding-value').textContent=`${read('--scheduled-card-top-padding')} top / ${read('--cp-page-horizontal')} sides / ${read('--scheduled-card-bottom-padding')} bottom`;
   $('#card-gap-value').textContent=`${read('--scheduled-description-top-gap')} above / ${read('--scheduled-description-bottom-gap')} below`;
-  $('#tag-value').textContent=`14px / 19px / 400 · ${read('--scheduled-pill-start-padding')} start / ${read('--scheduled-pill-end-padding')} end padding`;
+  $('#tag-value').textContent=`${read('--scheduled-pill-size')} / ${read('--scheduled-pill-line')} / ${read('--scheduled-pill-weight')} · ${read('--scheduled-pill-start-padding')} start / ${read('--scheduled-pill-end-padding')} end padding`;
   $('#source-ios').textContent=`Colors: iOS ${data.paletteSource.branch}, ${data.paletteSource.commit.slice(0,7)}.`;
   $('#source-android').textContent=`Geometry / type-size baseline: Android ${data.metricSource.branch}, ${data.metricSource.commit.slice(0,7)}. Reviewed ${data.metricSource.reviewed}.`;
   $('.catalog-switch').onclick=event=>{const button=event.currentTarget;button.setAttribute('aria-checked',String(button.getAttribute('aria-checked')!=='true'));};

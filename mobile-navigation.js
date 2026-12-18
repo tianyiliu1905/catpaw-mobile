@@ -27,13 +27,13 @@
   const taskRuns = new Map();
   const runContent = {
     'ai-brief':[
-      ['这一期记录了移动端语音对话的使用体验。',['语音输入：对比三款产品在录音时显示的状态和取消入口。','文字回看：检查对话结束后能否找到转写内容。','待跟进：用同一段提问复测中英文混合输入。']],
-      ['今天看的是 AI 工具如何读取和引用文件。',['文件阅读：用同一份 PDF 检查摘要是否保留关键数字。','来源定位：对比点击引用后能否直接回到原文段落。','体验记录：记录扫描件识别不清时的提示。']],
-      ['本次早报关注从回答到可编辑文稿的过程。',['文稿编辑：比较局部改写后能否查看上一版。','结果导出：检查复制表格时能否保留表头和列顺序。','待跟进：用移动端打开导出的文稿，复核阅读效果。']],
-      ['这一期整理了跨设备继续对话时的几个细节。',['历史查找：比较按关键词找到旧对话所需的步骤。','设备切换：检查在手机上打开已有对话时的阅读位置。','体验记录：记录未发送草稿在切换设备后的表现。']],
-      ['本次早报已整理，重点关注产品能力与实际使用体验。',['模型能力：对比 Claude、ChatGPT 和 Gemini 的长文档处理与多模态入口。','产品体验：记录工作空间、协作权限和移动端交互的变化。','待跟进：选择与当前项目相关的功能，补充体验记录。']],
-      ['本次关注重点是工具调用和团队协作。',['工具调用：梳理连接外部资料后，回答中的引用是否清晰可追溯。','团队协作：对比共享对话和项目资料的入口，记录权限提示。','移动端：检查长回复阅读、附件预览及输入区的操作成本。']],
-      ['今天的早报按「能力、体验、下一步」整理。',['能力观察：持续跟踪长任务执行、文件处理和结果交付的完整流程。','体验观察：重点检查任务状态反馈、失败重试和历史结果查找。','下一步：把值得复用的交互加入竞品记录，供本周评审讨论。']]
+      ['本周开篇早报：Gemini 发布新版多模态视觉理解模型并提升图表数据提取准确率，ChatGPT 推出定时任务（Tasks）测试版，支持按工作日周期推送信息摘要。',['Gemini：新版视觉模型在复杂柱状图、截图 UI 细节和手写白板识别上准确率显著提升。','ChatGPT：Tasks 定时任务进入公测，支持设置每日/工作日提醒并在完成后通过移动端推送通知。']],
+      ['今日收录 2 条重要更新：ChatGPT 移动端上线历史对话语义检索，Claude 优化长表格与 Markdown 代码块在窄屏下的横向滚动阅读体验。',['ChatGPT：移动端侧边栏搜索支持按语义和主题回忆旧对话，不再局限于精确关键词匹配。','Claude：优化移动端窄屏下的表格、代码 Diff 与引用折叠样式，提升长回复扫读效率。']],
+      ['今日看点：Claude 开放 MCP 工具连接目录并简化移动端授权流程，ChatGPT 搜索模式新增多来源观点对照卡片，Gemini 表格分析支持一键导出结构化图表。',['Claude：MCP 扩展目录上线，移动端可在对话内直接完成第三方工具授权与开关管理。','ChatGPT：联网搜索结果新增多来源观点对照视图，方便快速核验产品发布细节与官方原文。','Gemini：上传 Excel/CSV 后可直接生成交互式趋势图并导出高分辨率图片。']],
+      ['过去 24 小时共整理 3 条更新：ChatGPT Canvas 支持行内局部改写与改动高亮 Diff，Claude 桌面端与移动端同步未发送草稿，Gemini 新增 Gmail 与日历联动定时摘要。',['ChatGPT：Canvas 文稿编辑新增行内局部改写与改动高亮 Diff，支持一键回退上一版本。','Claude：未发送的长输入草稿支持桌面与移动端云端同步，切设备可继续编辑。','Gemini：打通 Gmail 与日历的定时摘要触发，可在指定时间自动汇总未读重点邮件。']],
+      ['今日更新相对精简：Gemini 推出 PDF 原文高亮定位引用，Claude 优化长对话上下文压缩策略。',['Gemini：上传 PDF 后点击回答中的角标可直接跳转至原文对应页码与高亮段落。','Claude：长对话自动压缩历史上下文时保留关键结论与待办约束，降低多轮迭代跑偏概率。']],
+      ['重点关注 3 项更新：ChatGPT Projects 开放自定义指令与共享知识库权限，Claude Code 推出移动端任务进度同步与审批通知，Gemini Live 新增中英文混合口语自动切换能力。',['ChatGPT：Projects 支持为不同工作空间配置独立指令与文件权限，团队成员可按项目复用上下文。','Claude：Claude Code 新增移动端远程查看执行进度与权限确认，适合长耗时任务中途跟进。','Gemini：Gemini Live 优化中英文混合口语识别与多语种无缝切换，响应延迟进一步降低。']],
+      ['过去 24 小时共收录 4 条核心更新：Claude 上线 Artifacts 多人协作编辑与版本对比，ChatGPT 移动端支持语音随时打断与实时画面标注，Gemini 扩展 Workspace 跨文档摘要并在移动端开放 Deep Research 快捷入口。',['Claude：Artifacts 新增多人协作评论与历史版本对比，支持在移动端直接预览交互原型并一键复制组件代码。','ChatGPT：iOS/Android 语音模式支持随时插话打断与实时画面标注，复杂问题可在对话中直接切换推理深度。','Gemini：Workspace 跨文档引用正式支持表格与幻灯片联动摘要，移动端首页新增 Deep Research 一键入口。','行业动态：多家头部团队正将「长任务定时执行 + 移动端结果回看」作为高频工作流重点打磨。']]
     ],
     'design-followup':[
       ['已整理本次设计待办，优先处理影响联调的事项。',['输入区：确认多行输入、附件与知识标签的排列规则。','知识选择：补充开启、单独指定及删除标签后的状态说明。','待确认：与研发核对小屏幕下的弹窗高度与滚动边界。']],
@@ -89,7 +89,7 @@
       return;
     }
     const rows = tasks.filter(task => task.state === selectedTab);
-    list.innerHTML = rows.length ? rows.map(task => `<article class="scheduled-card" data-edit-task="${task.id}" tabindex="0" aria-label="编辑任务：${escape(task.title)}"><div class="scheduled-card-heading"><h2>${escape(task.title)}</h2><button type="button" class="scheduled-more" data-scheduled-menu="${task.id}" aria-label="管理任务：${escape(task.title)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg></button></div><p class="scheduled-description">${escape(task.description)}</p><div class="scheduled-metadata"><span>${svg('sidebar-clock')}${escape(task.repeat)} ${escape(task.time)}</span><span>${svg('schedule-folder')}${escape(task.project)}</span></div></article>`).join('') : `<p class="scheduled-empty">${selectedTab==='active'?'暂无启用中的定时任务':'暂无已暂停的定时任务'}</p>`;
+    list.innerHTML = rows.length ? rows.map(task => `<article class="scheduled-card" data-edit-task="${task.id}" tabindex="0" aria-label="编辑任务：${escape(task.title)}"><div class="scheduled-card-heading"><h2>${escape(task.title)}</h2><button type="button" class="scheduled-more" data-scheduled-menu="${task.id}" aria-label="管理任务：${escape(task.title)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M7 12C7 13.1046 6.10457 14 5 14C3.89543 14 3 13.1046 3 12C3 10.8954 3.89543 10 5 10C6.10457 10 7 10.8954 7 12Z"/><path d="M14 12C14 13.1046 13.1046 14 12 14C10.8954 14 10 13.1046 10 12C10 10.8954 10.8954 10 12 10C13.1046 10 14 10.8954 14 12Z"/><path d="M21 12C21 13.1046 20.1046 14 19 14C17.8954 14 17 13.1046 17 12C17 10.8954 17.8954 10 19 10C20.1046 10 21 10.8954 21 12Z"/></svg></button></div><p class="scheduled-description">${escape(task.description)}</p><div class="scheduled-metadata"><span>${svg('sidebar-clock')}${escape(task.repeat)} ${escape(task.time)}</span><span>${svg('schedule-folder')}${escape(task.project)}</span></div></article>`).join('') : `<p class="scheduled-empty">${selectedTab==='active'?'暂无启用中的定时任务':'暂无已暂停的定时任务'}</p>`;
   }
   function setTab(tab, focus = false) {
     closeTaskMenu(false);
@@ -306,6 +306,35 @@
       return true;
     },
     hasTask: id => tasks.some(task => task.id === id),
+    runTask(id) {
+      const task = tasks.find(item => item.id === id);
+      if (!task) return null;
+      const runs = runsFor(task), [summary, items] = executionResult(task, runs.length);
+      const run = { id: task.id + '-manual-' + Date.now(), at: new Date().toISOString(), prompt: task.description, summary, items, manual: true, unread: true };
+      runs.push(run);
+      return { task, run };
+    },
+    toggleTask(id) {
+      const task = tasks.find(item => item.id === id);
+      if (!task) return null;
+      task.state = task.state === 'active' ? 'paused' : 'active';
+      render();
+      return task;
+    },
+    editTask(id, onDone) {
+      const task = tasks.find(item => item.id === id);
+      if (!task) return false;
+      editor(task, { onDone });
+      return true;
+    },
+    deleteTask(id) {
+      const exists = tasks.some(item => item.id === id);
+      if (!exists) return false;
+      tasks = tasks.filter(item => item.id !== id);
+      taskRuns.delete(id);
+      render();
+      return true;
+    },
     showHistoryMenu: (id, trigger, host, actions = {}) => menu(id, trigger, host, actions),
     closeMenu: dismissTaskMenu
   };
